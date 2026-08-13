@@ -1,5 +1,24 @@
 import Chart from "chart.js/auto";
+import zoomPlugin from "chartjs-plugin-zoom";
 import {WorkoutChartSettings} from "../../../components/dashboard/dashboard-workouts/dashboard-workouts.component";
+
+Chart.register(zoomPlugin);
+
+const PAN_ZOOM = {
+  pan: {
+    enabled: true,
+    mode: 'x' as const,
+    threshold: 10,
+  },
+  zoom: {
+    pinch: {enabled: true},
+    wheel: {enabled: true, modifierKey: 'ctrl' as const},
+    mode: 'x' as const,
+  },
+  limits: {
+    x: {min: 'original' as const, max: 'original' as const},
+  },
+};
 
 const BRAND_PRIMARY = '#f4511e';
 const BRAND_PRIMARY_FILL = 'rgba(244, 81, 30, 0.75)';
@@ -93,6 +112,7 @@ export const createWorkoutChartConfig = (labels: string[], data: number[], setti
         legend: {
           display: false,
         },
+        zoom: PAN_ZOOM,
         tooltip: {
           callbacks: {
             label: (context) => {
@@ -130,6 +150,7 @@ export const createExerciseChartConfig = (labels: string[], data: number[], sett
         legend: {
           display: false,
         },
+        zoom: PAN_ZOOM,
         tooltip: {
           callbacks: {
             label: (context) => {
@@ -167,6 +188,7 @@ export const createWorkoutExerciseChartConfig = (labels: string[], data: number[
         legend: {
           display: false,
         },
+        zoom: PAN_ZOOM,
         tooltip: {
           callbacks: {
             label: (context) => {

@@ -14,7 +14,7 @@ import {
   ChartJsDashboardService
 } from '../../../services/rest/chart/dashborad/charts/chartjs/chart-js-dashboard.service';
 import {createWorkoutExerciseChartConfig} from '../../../model/charts/configuration/create-chart.config';
-import {DATE_FORMATS} from '../../../config/date-formats';
+import {ALL_TIME_START, DATE_FORMATS} from '../../../config/date-formats';
 
 /**
  * Progress chart for a single exercise (last 6 months), opened straight from a
@@ -64,7 +64,7 @@ export class ExerciseHistoryDialogComponent implements AfterViewInit, OnDestroy 
 
   protected load(): void {
     this.chartJsDashboardService.getWorkoutExerciseChartData(
-      this.typeControl.value, this.data.exercise.name, moment().subtract(6, 'months'), moment())
+      this.typeControl.value, this.data.exercise.name, moment(ALL_TIME_START), moment())
       .pipe(take(1))
       .subscribe(chartData => {
         this.chart?.destroy();
