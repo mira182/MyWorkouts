@@ -205,6 +205,28 @@ export class WithingsWeightComponent extends BaseWeightClass implements OnInit {
     this.tooltipHideTimer = setTimeout(() => this.tooltip = {...this.tooltip, visible: false}, 150);
   }
 
+  protected syncWithings(): void {
+    this.spinner.show();
+    this.withingsService.syncMeasurements()
+      .pipe(take(1))
+      .subscribe({
+        next: () => {
+          this.spinner.hide();
+          this.snackBar.showSuccessSnackBar('ALERT.successfully-saved');
+          this.loadAllCharts();
+          this.loadTable();
+        },
+        error: (err) => {
+          this.spinner.hide();
+          if (err?.status === 428) {
+            this.redirectToWithingsAuthUrl();
+            return;
+          }
+          this.snackBar.showErrorSnackBar(err?.error);
+        },
+      });
+  }
+
   redirectToWithingsAuthUrl(): void {
     this.spinner.show();
     this.withingsService.getWithingsAuthUrl('/weight')

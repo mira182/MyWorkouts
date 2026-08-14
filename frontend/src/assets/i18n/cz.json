@@ -239,6 +239,11 @@
   },
   "DASHBOARD": {
     "no-data-period": "Pro vybrané období nejsou žádná data.",
+    "totals-help": "Tréninky: počet tréninků ve vybraném týdnu.\nObjem: celková zvednutá váha — váha × opakování ve všech sériích.",
+    "TOTALS": {
+      "WORKOUTS_COUNT": "Tréninky",
+      "WORKOUTS_VOLUME": "Objem"
+    },
     "select-exercise-hint": "Vyber cvik pro zobrazení jeho vývoje.",
     "BREAKDOWN": {
       "SETS_NUMBER": "Počet setů",

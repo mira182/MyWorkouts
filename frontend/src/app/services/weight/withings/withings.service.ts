@@ -33,6 +33,15 @@ export class WithingsService {
       );
   }
 
+  public isConnected(): Observable<boolean> {
+    return this.http.get<boolean>(Urls.API_URL + '/weight/withings/measurements/connected');
+  }
+
+  public syncMeasurements(): Observable<boolean> {
+    return this.http.post<boolean>(Urls.API_URL + '/weight/withings/measurements/sync', null)
+      .pipe(tap(() => this.chartService.clearCache()));
+  }
+
   public getMeasurements(): Observable<WithingsMeasurementModel[]> {
     return this.http.get<WithingsMeasurementModel[]>(Urls.API_URL + '/weight/withings/measurements/getMeasurements')
   }

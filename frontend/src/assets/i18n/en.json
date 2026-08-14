@@ -239,6 +239,7 @@
   },
   "DASHBOARD": {
     "no-data-period": "No data for the selected period.",
+    "totals-help": "Workouts: sessions logged in the selected week.\nVolume: total weight lifted — weight × reps, summed over every set.",
     "select-exercise-hint": "Select an exercise to see its progress.",
     "BREAKDOWN": {
       "SETS_NUMBER": "Number of Sets",

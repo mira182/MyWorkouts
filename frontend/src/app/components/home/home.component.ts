@@ -240,6 +240,27 @@ export class HomeComponent implements OnInit {
 
   protected syncWithings(): void {
     this.spinner.show();
+    this.withingsService.syncMeasurements()
+      .pipe(take(1))
+      .subscribe({
+        next: () => {
+          this.spinner.hide();
+          this.snackBar.showSuccessSnackBar('ALERT.successfully-saved');
+          this.loadWeight();
+        },
+        error: (err) => {
+          this.spinner.hide();
+          if (err?.status === 428) {
+            this.authorizeWithings();
+            return;
+          }
+          this.snackBar.showErrorSnackBar(err?.error);
+        },
+      });
+  }
+
+  private authorizeWithings(): void {
+    this.spinner.show();
     this.withingsService.getWithingsAuthUrl('/home')
       .pipe(take(1))
       .subscribe({

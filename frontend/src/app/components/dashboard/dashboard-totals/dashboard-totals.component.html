@@ -1,17 +1,15 @@
 <div class="flex flex-col">
 
-  <div>
+  <div class="flex flex-row items-center gap-1">
     <app-week-date-picker (dateUpdated)="dateRangeSelected($event)"></app-week-date-picker>
-<!--    <mat-form-field>-->
-<!--      <mat-label>Enter a date range</mat-label>-->
-<!--      <mat-date-range-input [formGroup]="range" [rangePicker]="picker">-->
-<!--        <input matStartDate formControlName="start" placeholder="Start date">-->
-<!--        <input matEndDate formControlName="end" placeholder="End date">-->
-<!--      </mat-date-range-input>-->
-<!--      <mat-hint>MM/DD/YYYY – MM/DD/YYYY</mat-hint>-->
-<!--      <mat-datepicker-toggle matIconSuffix [for]="picker"></mat-datepicker-toggle>-->
-<!--      <mat-date-range-picker #picker></mat-date-range-picker>-->
-<!--    </mat-form-field>-->
+
+    <button mat-icon-button type="button" class="shrink-0"
+            [attr.aria-label]="'DASHBOARD.totals-help' | translate"
+            [matTooltip]="'DASHBOARD.totals-help' | translate"
+            matTooltipClass="whitespace-pre-line"
+            #totalsTip="matTooltip" (click)="totalsTip.toggle()">
+      <mat-icon class="opacity-60">info_outline</mat-icon>
+    </button>
 
   </div>
 
