@@ -1,6 +1,6 @@
-import {Component, EventEmitter, HostBinding, HostListener, Input, Output} from '@angular/core';
+import {Component, EventEmitter, HostBinding, HostListener, Input, Output, ViewChild} from '@angular/core';
 import {NgxWeightChartData} from "../../model/ngx-chart-data-model";
-import {Color, LineChartModule, ScaleType} from "@swimlane/ngx-charts";
+import {Color, LineChartComponent, LineChartModule, ScaleType} from "@swimlane/ngx-charts";
 import {curveMonotoneX} from "d3-shape";
 import moment from "moment";
 import {DATE_FORMATS} from "../../../../config/date-formats";
@@ -17,6 +17,8 @@ export class NgxLineChartComponent {
 
   private _chartData: NgxWeightChartData[] = [];
 
+  @ViewChild(LineChartComponent) private plot?: LineChartComponent;
+
   @Input()
   set chartData(data: NgxWeightChartData[]) {
     this._chartData = (data ?? []).filter(Boolean).map(series => ({
@@ -30,25 +32,28 @@ export class NgxLineChartComponent {
         }))
     })) as unknown as NgxWeightChartData[];
     this.computeXAxisTicks();
+    this.releaseBrushedDomain();
+  }
+
+  private releaseBrushedDomain(): void {
+    if (this.plot?.filteredDomain) {
+      this.plot.filteredDomain = undefined;
+    }
   }
 
   get chartData(): NgxWeightChartData[] {
     return this._chartData;
   }
 
-  // ngx-charts' own legend either steals width (right) or overflows the fixed-height
-  // host (below — it reserves no space). We render a compact legend ourselves instead.
   legend: boolean = false;
   showLabels: boolean = true;
   animations: boolean = false;
   xAxis: boolean = true;
   yAxis: boolean = true;
-  // The y values are self-explanatory here; the "Value" axis name only ate plot width.
   showYAxisLabel: boolean = false;
   showXAxisLabel: boolean = true;
   xAxisLabel: string = 'Date';
   yAxisLabel: string = 'Value';
-  timeline: boolean = true;
   autoScale: boolean = true;
   curve = curveMonotoneX;
   scheme: Color = {
