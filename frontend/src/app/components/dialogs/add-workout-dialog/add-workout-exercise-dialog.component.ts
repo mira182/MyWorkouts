@@ -1,4 +1,4 @@
-import {Component, OnInit, signal, ViewChild} from '@angular/core';
+import {Component, computed, OnInit, signal, ViewChild} from '@angular/core';
 import {Exercise} from "../../../model/exercise/exercise";
 import {MatStepper, MatStepperModule} from "@angular/material/stepper";
 import {MatDialog, MatDialogModule, MatDialogRef} from '@angular/material/dialog';
@@ -58,11 +58,18 @@ export class AddWorkoutExerciseDialogComponent implements OnInit {
 
   protected readonly IMAGE_BASE_URL = Urls.IMAGE_BASE_URL;
 
-  protected selectedExercise: Exercise;
+  protected readonly LAST_STEP = 2;
+
+  protected stepIndex = signal(0);
+
+  protected selectedExercise = signal<Exercise | undefined>(undefined);
 
   protected workoutSets: WorkoutSet[];
 
   protected collected = signal<WorkoutExercise[]>([]);
+
+  protected readonly canSave = computed(() =>
+    this.collected().length > 0 || (this.stepIndex() === this.LAST_STEP && !!this.selectedExercise()));
 
   @ViewChild(MatStepper) private stepper: MatStepper;
 
@@ -88,7 +95,7 @@ export class AddWorkoutExerciseDialogComponent implements OnInit {
       this.suppressNextClick = false;
       return;
     }
-    this.selectedExercise = exercise;
+    this.selectedExercise.set(exercise);
     this.stepper.next();
   }
 
@@ -122,22 +129,39 @@ export class AddWorkoutExerciseDialogComponent implements OnInit {
       });
   }
 
-  protected saveWorkoutExercise() {
+  protected save(): void {
     this.collectCurrent();
     this.dialogRef.close(this.collected());
   }
 
   protected saveAndAddAnother(): void {
     this.collectCurrent();
-    this.selectedExercise = undefined;
+    this.startAnother();
+  }
+
+  protected undoLast(): void {
+    this.collected.update(list => list.slice(0, -1));
+  }
+
+  protected back(): void {
+    this.stepper.previous();
+  }
+
+  private startAnother(): void {
+    this.selectedExercise.set(undefined);
     this.workoutSets = undefined;
     this.exercisesByCategory.set([]);
     this.stepper.reset();
+    this.stepIndex.set(0);
   }
 
   private collectCurrent(): void {
+    const exercise = this.selectedExercise();
+    if (!exercise) {
+      return;
+    }
     this.collected.update(list => [...list, {
-      exercise: this.selectedExercise,
+      exercise: exercise,
       workoutSets: this.workoutSets,
     }]);
   }

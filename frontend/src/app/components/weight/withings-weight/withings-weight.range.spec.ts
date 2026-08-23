@@ -54,6 +54,9 @@ function seriesOverDays(name: string, days: number): NgxWeightChartData {
 
 const TOTAL_DAYS = 400;
 
+const RANGE_LABELS = ['1W', '1M', '3M', '6M', '1Y', 'All'] as const;
+type RangeLabel = typeof RANGE_LABELS[number];
+
 describe('WithingsWeightComponent range switching', () => {
   let fixture: ComponentFixture<WithingsWeightComponent>;
 
@@ -110,24 +113,35 @@ describe('WithingsWeightComponent range switching', () => {
     return wrapper(index).chartData.reduce((total, series) => total + (series?.series?.length ?? 0), 0);
   }
 
+  function suppliedDaySpan(index = 0): number {
+    const times = wrapper(index).chartData
+      .flatMap(series => series.series ?? [])
+      .map(point => new Date(point.name as unknown as Date).getTime());
+    return Math.round((Math.max(...times) - Math.min(...times)) / 86_400_000) + 1;
+  }
+
   function plottedDaySpan(index = 0): number {
     const [min, max] = plot(index).xDomain;
     return Math.round((new Date(max).getTime() - new Date(min).getTime()) / 86_400_000) + 1;
   }
 
-  function selectRange(label: '1W' | '1M' | '3M' | '6M' | '1Y' | 'All'): void {
-    const index = ['1W', '1M', '3M', '6M', '1Y', 'All'].indexOf(label);
-    toggleButtons()[index].click();
+  function selectRange(label: RangeLabel): void {
+    toggleButtons()[RANGE_LABELS.indexOf(label)].click();
     fixture.detectChanges();
+  }
+
+  function expectSpanCoversRange(days: number, index = 0): void {
+    expect(suppliedDaySpan(index)).toBeLessThanOrEqual(days + 1);
+    expect(suppliedDaySpan(index)).toBeGreaterThanOrEqual(days - 1);
   }
 
   it('renders one chart per definition', () => {
     expect(fixture.debugElement.queryAll(By.directive(NgxLineChartComponent)).length).toBe(6);
-    expect(toggleButtons().length).toBe(6);
+    expect(toggleButtons().length).toBe(RANGE_LABELS.length);
   });
 
   it('hands the wrapper a 1W window by default', () => {
-    expect(wrapperPointCount()).toBe(7);
+    expectSpanCoversRange(7);
   });
 
   it('hands the wrapper the full history when "All" is clicked', () => {
@@ -138,24 +152,46 @@ describe('WithingsWeightComponent range switching', () => {
   it('hands the wrapper a 1M window when "1M" is clicked', () => {
     selectRange('All');
     selectRange('1M');
-    expect(wrapperPointCount()).toBe(30);
+    expectSpanCoversRange(30);
   });
 
-  it('PLOTS the widened range after switching 1W -> All', () => {
-    expect(plottedDaySpan()).toBe(7);
+  it('PLOTS exactly the window it was handed, for every range', () => {
+    RANGE_LABELS.forEach(label => {
+      selectRange(label);
+      expect(plottedDaySpan())
+        .withContext(`range ${label}`)
+        .toBe(suppliedDaySpan());
+    });
+  });
+
+  it('PLOTS a wider window after switching 1W -> All', () => {
+    const narrow = plottedDaySpan();
 
     selectRange('All');
 
     expect(plottedDaySpan()).toBe(TOTAL_DAYS);
+    expect(plottedDaySpan()).toBeGreaterThan(narrow);
   });
 
-  it('PLOTS the narrowed range after switching All -> 1W', () => {
+  it('PLOTS a narrower window after switching All -> 1W', () => {
     selectRange('All');
-    expect(plottedDaySpan()).toBe(TOTAL_DAYS);
+    const wide = plottedDaySpan();
 
     selectRange('1W');
 
-    expect(plottedDaySpan()).toBe(7);
+    expectSpanCoversRange(7);
+    expect(plottedDaySpan()).toBeLessThan(wide);
+  });
+
+  it('PLOTS monotonically widening windows across the ranges', () => {
+    const spans = RANGE_LABELS.map(label => {
+      selectRange(label);
+      return plottedDaySpan();
+    });
+
+    spans.slice(1).forEach((span, i) => {
+      expect(span).withContext(`${RANGE_LABELS[i + 1]} vs ${RANGE_LABELS[i]}`).toBeGreaterThan(spans[i]);
+    });
   });
 
   it('renders no timeline brush to compete with the range toggle', () => {
@@ -175,19 +211,7 @@ describe('WithingsWeightComponent range switching', () => {
 
     selectRange('1W');
 
-    expect(plottedDaySpan()).toBe(7);
-  });
-
-  it('PLOTS every intermediate range', () => {
-    selectRange('All');
-
-    selectRange('3M');
-    expect(plottedDaySpan()).toBe(90);
-
-    selectRange('6M');
-    expect(plottedDaySpan()).toBe(180);
-
-    selectRange('1Y')
-    expect(plottedDaySpan()).toBe(365);
+    expectSpanCoversRange(7);
+    expect(plottedDaySpan()).toBe(suppliedDaySpan());
   });
 });

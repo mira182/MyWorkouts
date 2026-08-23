@@ -34,6 +34,7 @@ export class DialogsHandlerService {
   public openAddWorkoutExerciseDialog(data?: any): MatDialogRef<AddWorkoutExerciseDialogComponent> {
     return this.dialog.open(AddWorkoutExerciseDialogComponent, {
       height: 'auto',
+      maxHeight: '95dvh',
       disableClose: true,
       hasBackdrop: true,
       maxWidth: '100vw',

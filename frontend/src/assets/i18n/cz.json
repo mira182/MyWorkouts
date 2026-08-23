@@ -36,10 +36,10 @@
   },
   "ERROR": {
     "required": {
-      "name" : "Jméno je povinné",
-      "category" : "Kategorie je povinná",
-      "quantity" : "Množství je povinné",
-      "quantityType" : "Jednotka je povinná",
+      "name": "Jméno je povinné",
+      "category": "Kategorie je povinná",
+      "quantity": "Množství je povinné",
+      "quantityType": "Jednotka je povinná",
       "firstname": "Jméno je povinné",
       "lastname": "Přijmení je povinné",
       "username": "Uživatelské jméno je povinné",
@@ -126,7 +126,8 @@
     "dashboard": "Dashboard",
     "trainings": "Tréninky",
     "export": "Export",
-    "import": "Import"
+    "import": "Import",
+    "undo-last": "Vrátit poslední"
   },
   "TITLES": {
     "menu-key-dialog": "Váš klíč",

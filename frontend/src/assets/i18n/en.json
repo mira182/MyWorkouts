@@ -36,10 +36,10 @@
   },
   "ERROR": {
     "required": {
-      "name" : "Name is required",
-      "category" : "Category is required",
-      "quantity" : "Quantity is required",
-      "quantityType" : "Quantity type is required",
+      "name": "Name is required",
+      "category": "Category is required",
+      "quantity": "Quantity is required",
+      "quantityType": "Quantity type is required",
       "firstname": "First name is required",
       "lastname": "Last name is required",
       "username": "Username is required",
@@ -126,7 +126,8 @@
     "dashboard": "Dashboard",
     "trainings": "Trainings",
     "export": "Export",
-    "import": "Import"
+    "import": "Import",
+    "undo-last": "Undo last"
   },
   "TITLES": {
     "menu-key-dialog": "Menu key",
@@ -176,9 +177,9 @@
     "delete-training-question": "Do you really want to delete training?"
   },
   "WEIGHT": {
-    "weight" : "Weight",
-    "update" : "Update",
-    "loading" : "Loading...",
+    "weight": "Weight",
+    "update": "Update",
+    "loading": "Loading...",
     "report": "Show report",
     "chart-weight": "Weight",
     "chart-mass": "Fat & muscle mass",

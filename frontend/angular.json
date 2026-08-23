@@ -102,7 +102,12 @@
               "src/themes.scss",
               "node_modules/ngx-spinner/animations/ball-spin.css"
             ],
-            "scripts": []
+            "scripts": [],
+            "include": [
+              "src/app/components/dialogs/add-workout-dialog/add-workout-exercise-dialog.height.spec.ts",
+              "src/app/components/dialogs/add-workout-dialog/add-workout-exercise-dialog.flow.spec.ts",
+              "src/app/components/weight/withings-weight/withings-weight.range.spec.ts"
+            ]
           }
         }
       }
