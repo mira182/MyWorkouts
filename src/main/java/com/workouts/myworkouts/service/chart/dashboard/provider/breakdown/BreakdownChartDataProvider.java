@@ -21,6 +21,8 @@ public interface BreakdownChartDataProvider<T> {
         final Map<String, List<WorkoutExerciseDto>> initialData = switch (breakdownChartGroup) {
             case EXERCISE_NAME -> chartService.groupWorkoutExercisesByNameBetweenDates(startDate, endDate);
             case EXERCISE_CATEGORY -> chartService.groupWorkoutExercisesByCategoryBetweenDates(startDate, endDate);
+            case TARGET_MUSCLE -> chartService.groupWorkoutExercisesByTargetMuscleBetweenDates(startDate, endDate);
+            case SECONDARY_MUSCLE -> chartService.groupWorkoutExercisesBySecondaryMuscleBetweenDates(startDate, endDate);
         };
 
         return switch(breakdownChartType) {

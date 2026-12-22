@@ -3,6 +3,7 @@ package com.workouts.myworkouts.model.dto.exercise;
 import com.workouts.myworkouts.model.dto.picture.PictureDto;
 import com.workouts.myworkouts.model.enums.ExerciseCategory;
 import com.workouts.myworkouts.model.enums.ExerciseType;
+import com.workouts.myworkouts.model.enums.Muscle;
 import lombok.Getter;
 import lombok.Setter;
 import lombok.ToString;
@@ -21,6 +22,12 @@ public class ExerciseDto {
     private ExerciseType type;
 
     private ExerciseCategory category;
+
+    private Muscle targetMuscle;
+
+    private List<Muscle> secondaryMuscles;
+
+    private String catalogId;
 
     private List<PictureDto> pictures;
 }

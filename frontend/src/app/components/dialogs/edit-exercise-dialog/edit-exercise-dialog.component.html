@@ -33,6 +33,8 @@
         </mat-select>
       </mat-form-field>
 
+      <app-muscle-fields [form]="editExerciseForm"></app-muscle-fields>
+
       <app-image-preview (selectedImage)="onSelectedImage($event)"></app-image-preview>
     </div>
   </form>

@@ -12,6 +12,9 @@ import {CreateTrainingComponent} from "../../components/dialogs/create-training/
 import {
   CreateExerciseDialogComponent
 } from "../../components/dialogs/create-exercise-dialog/create-exercise-dialog.component";
+import {
+  ExerciseCatalogDialogComponent
+} from "../../components/dialogs/exercise-catalog-dialog/exercise-catalog-dialog.component";
 import {Exercise} from "../../model/exercise/exercise";
 import {
   SelectExerciseDialogComponent
@@ -55,6 +58,17 @@ export class DialogsHandlerService {
       height: 'auto',
       width: '400px',
       hasBackdrop: true,
+      disableClose: true,
+    });
+  }
+
+  public openExerciseCatalogDialog(): MatDialogRef<ExerciseCatalogDialogComponent, Exercise> {
+    return this.dialog.open(ExerciseCatalogDialogComponent, {
+      width: '640px',
+      maxWidth: '95vw',
+      height: '90dvh',
+      hasBackdrop: true,
+      // Closed only through its button, so that the caller learns what was added.
       disableClose: true,
     });
   }

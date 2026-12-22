@@ -207,7 +207,10 @@
     "last-time": "Last time",
     "pr-weight-tooltip": "Heaviest set",
     "pr-1rm-tooltip": "Estimated one-rep max (Epley)",
-    "pr-reps-tooltip": "Most reps in a set"
+    "pr-reps-tooltip": "Most reps in a set",
+    "target-muscle": "Target muscle",
+    "secondary-muscles": "Secondary muscles",
+    "instructions": "Instructions"
   },
   "LABELS": {
     "date-picker": "Choose a date",
@@ -248,11 +251,47 @@
       "WORKOUTS_NUMBER": "Number of Workouts",
       "WORKOUT_VOLUME": "Workout Volume",
       "EXERCISE_CATEGORY": "CATEGORY",
-      "EXERCISE_NAME": "EXERCISE"
+      "EXERCISE_NAME": "EXERCISE",
+      "TARGET_MUSCLE": "TARGET MUSCLE",
+      "SECONDARY_MUSCLE": "SECONDARY MUSCLE"
     },
     "TOTALS": {
       "WORKOUTS_COUNT": "Workouts count",
       "WORKOUTS_VOLUME": "Workouts volume"
     }
+  },
+  "MUSCLE": {
+    "CHEST": "Chest",
+    "SERRATUS": "Serratus",
+    "SHOULDERS": "Shoulders",
+    "TRAPS": "Traps",
+    "UPPER_BACK": "Upper back",
+    "LATS": "Lats",
+    "LOWER_BACK": "Lower back",
+    "BICEPS": "Biceps",
+    "TRICEPS": "Triceps",
+    "FOREARMS": "Forearms",
+    "ABS": "Abs",
+    "OBLIQUES": "Obliques",
+    "HIP_FLEXORS": "Hip flexors",
+    "GLUTES": "Glutes",
+    "QUADS": "Quads",
+    "HAMSTRINGS": "Hamstrings",
+    "ADDUCTORS": "Adductors",
+    "ABDUCTORS": "Abductors",
+    "CALVES": "Calves",
+    "NECK": "Neck",
+    "CARDIO": "Cardio"
+  },
+  "CATALOG": {
+    "title": "Exercise catalogue",
+    "muscle": "Target muscle",
+    "equipment": "Equipment",
+    "any": "Any",
+    "include-secondary": "Also where it is a secondary muscle",
+    "count": "{{count}} exercises",
+    "add": "Add to my exercises",
+    "added": "In my exercises",
+    "show-more": "Show more"
   }
 }

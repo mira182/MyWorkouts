@@ -37,6 +37,7 @@
         <mat-error>{{'ERROR.required.exerciseCategory' | translate}}</mat-error>
       }
     </mat-form-field>
+    <app-muscle-fields [form]="form"></app-muscle-fields>
     <app-image-preview (selectedImage)="selectedImage = $event"></app-image-preview>
   </div>
 </mat-dialog-content>

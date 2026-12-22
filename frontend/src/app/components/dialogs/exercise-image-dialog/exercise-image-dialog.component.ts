@@ -5,11 +5,12 @@ import {MatIconButton} from '@angular/material/button';
 import {TranslateModule} from '@ngx-translate/core';
 import {Exercise} from '../../../model/exercise/exercise';
 import {Urls} from '../../../model/urls';
+import {ExerciseDetailsComponent} from '../../exercise-details/exercise-details.component';
 import {ExerciseHelperService} from '../../../services/exercise-helper/exercise-helper.service';
 
 @Component({
   selector: 'exercise-image-dialog',
-  imports: [MatDialogModule, MatIcon, MatIconButton, TranslateModule],
+  imports: [MatDialogModule, MatIcon, MatIconButton, TranslateModule, ExerciseDetailsComponent],
   templateUrl: './exercise-image-dialog.component.html',
 })
 export class ExerciseImageDialogComponent {

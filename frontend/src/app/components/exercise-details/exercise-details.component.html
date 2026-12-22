@@ -1,0 +1,30 @@
+<div class="flex flex-col gap-3 text-sm">
+  @if (exercise().targetMuscle; as target) {
+    <div class="flex flex-wrap items-center gap-2">
+      <span class="opacity-70">{{ 'EXERCISE.target-muscle' | translate }}</span>
+      <span class="rounded-full px-3 py-1 font-medium bg-[var(--brand-primary)] text-[var(--brand-on-primary)]">
+        {{ 'MUSCLE.' + target | translate }}
+      </span>
+    </div>
+  }
+
+  @if (exercise().secondaryMuscles?.length) {
+    <div class="flex flex-wrap items-center gap-2">
+      <span class="opacity-70">{{ 'EXERCISE.secondary-muscles' | translate }}</span>
+      @for (muscle of exercise().secondaryMuscles; track muscle) {
+        <span class="rounded-full px-3 py-1 bg-[var(--brand-primary-soft)]">{{ 'MUSCLE.' + muscle | translate }}</span>
+      }
+    </div>
+  }
+
+  @if (steps().length > 0) {
+    <div>
+      <div class="opacity-70 mb-1">{{ 'EXERCISE.instructions' | translate }}</div>
+      <ol class="m-0 pl-5 list-decimal space-y-1">
+        @for (step of steps(); track $index) {
+          <li>{{ step }}</li>
+        }
+      </ol>
+    </div>
+  }
+</div>

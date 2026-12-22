@@ -15,13 +15,15 @@ export class ExerciseService {
 
   constructor(private http: HttpClient) { }
 
-  public createExercise(exercise: Exercise, file: File) {
+  public createExercise(exercise: Exercise, file?: File) {
     const formData: FormData = new FormData();
 
     formData.append('exercise', new Blob([JSON.stringify(exercise)], {
       type: 'application/json'
     }));
-    formData.append('file', file);
+    if (file) {
+      formData.append('file', file);
+    }
 
     return this.http.post<Exercise>(Urls.API_URL + Urls.EXERCISE_URL, formData);
   }

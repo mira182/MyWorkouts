@@ -107,13 +107,7 @@ export class ExercisesComponent extends Unsubscribe implements OnInit {
         error: err => this.snackBarService.showErrorSnackBar(err),
       });
 
-    // load ALL exercises to back the search autocomplete
-    this.exerciseService.getAllExercises()
-      .pipe(take(1))
-      .subscribe({
-        next: exercises => this.exercises = exercises,
-        error: err => this.snackBarService.showErrorSnackBar(err),
-      });
+    this.loadAllExercises();
 
     // keep the search suggestions in sync with what's typed
     this.searchExerciseFormControl.valueChanges
@@ -185,12 +179,35 @@ export class ExercisesComponent extends Unsubscribe implements OnInit {
       });
   }
 
+  protected openCatalog(): void {
+    this.dialogsHandler.openExerciseCatalogDialog().afterClosed()
+      .pipe(
+        filter(lastAdded => !isNil(lastAdded)),
+        take(1),
+      )
+      .subscribe(lastAdded => {
+        this.highlightedExerciseId.set(lastAdded.id);
+        this.loadExercisesByCategory(lastAdded.category);
+        this.loadAllExercises();
+      });
+  }
+
   protected tabChange(matTabChangeEvent: MatTabChangeEvent) {
     this.loadExercisesByCategory(matTabChangeEvent.tab.textLabel);
   }
 
   protected exerciseEdited(category: string): void {
     this.loadExercisesByCategory(category);
+  }
+
+  // ALL exercises back the search autocomplete.
+  private loadAllExercises(): void {
+    this.exerciseService.getAllExercises()
+      .pipe(take(1))
+      .subscribe({
+        next: exercises => this.exercises = exercises,
+        error: err => this.snackBarService.showErrorSnackBar(err),
+      });
   }
 
   private loadExercisesByCategory(category: string): void {
