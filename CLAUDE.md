@@ -1,5 +1,7 @@
 # MyWorkouts — project conventions
 
+@AGENTS.md
+
 Personal fitness tracker: **Angular 21** frontend (in `frontend/`) + **Spring Boot** backend (root `pom.xml`).
 
 ## Frontend styling — Tailwind first

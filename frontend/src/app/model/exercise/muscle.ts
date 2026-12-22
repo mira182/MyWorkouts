@@ -1,4 +1,3 @@
-// Mirrors the backend Muscle enum. The order is the one shown in the selects.
 export enum Muscle {
   CHEST = "CHEST",
   SERRATUS = "SERRATUS",

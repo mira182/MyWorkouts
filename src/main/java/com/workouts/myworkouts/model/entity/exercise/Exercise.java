@@ -45,7 +45,6 @@ public class Exercise extends AuditableTime {
     @JdbcTypeCode(SqlTypes.ARRAY)
     private List<Muscle> secondaryMuscles = new ArrayList<>();
 
-    // Id of the entry in the exercise catalogue (frontend/src/assets/exercise-catalog).
     @Column(name = "catalog_id")
     private String catalogId;
 

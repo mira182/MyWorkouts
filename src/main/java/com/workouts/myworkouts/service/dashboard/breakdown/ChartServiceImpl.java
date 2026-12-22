@@ -60,7 +60,6 @@ public class ChartServiceImpl implements ChartService {
     @Override
     @Transactional(readOnly = true)
     public Map<String, List<WorkoutExerciseDto>> groupWorkoutExercisesBySecondaryMuscleBetweenDates(@NonNull LocalDate startDate, @NonNull LocalDate endDate) {
-        // An exercise counts in full for each of its secondary muscles.
         return workoutService.findBetweenDates(startDate, endDate).stream()
                 .flatMap(workout -> workout.getWorkoutExercises().stream())
                 .flatMap(workoutExerciseDto -> workoutExerciseDto.getExercise().getSecondaryMuscles().stream()

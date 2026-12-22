@@ -2,10 +2,8 @@ name: Build & publish images
 
 on:
   push:
-    # master publishes :latest, which the NAS installs by itself. Any other branch only publishes
-    # a tag named after the branch, which nothing uses until it is chosen with ./deploy.sh.
     branches: [master, 'claude/**']
-  workflow_dispatch: {}   # allow manual runs from the Actions tab, for any branch
+  workflow_dispatch: {}   # allow manual runs from the Actions tab
 
 env:
   IMAGE_PREFIX: ghcr.io/mira182/myworkouts

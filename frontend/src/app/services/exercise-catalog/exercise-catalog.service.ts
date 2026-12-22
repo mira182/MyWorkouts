@@ -10,8 +10,6 @@ export class ExerciseCatalogService {
 
   private readonly http = inject(HttpClient);
 
-  // Static data shipped with the app, so it is fetched once and only when first needed.
-  // A failed request is not kept: shareReplay resets on error and the next caller retries.
   private readonly catalog$ = this.http.get<CatalogExercise[]>('assets/exercise-catalog/exercises.json')
     .pipe(shareReplay(1));
 

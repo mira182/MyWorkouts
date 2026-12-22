@@ -164,7 +164,6 @@ public class ExerciseServiceImpl implements ExerciseService {
                 .toList();
     }
 
-    // The target muscle is never a secondary one as well, otherwise the charts would count it twice.
     private static void setSecondaryMuscles(Exercise exercise, List<Muscle> secondaryMuscles) {
         exercise.setSecondaryMuscles(secondaryMuscles == null
                 ? new ArrayList<>()

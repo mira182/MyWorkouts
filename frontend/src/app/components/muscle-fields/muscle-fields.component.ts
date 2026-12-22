@@ -5,7 +5,6 @@ import {MatSelectModule} from '@angular/material/select';
 import {TranslateModule} from '@ngx-translate/core';
 import {Muscle} from '../../model/exercise/muscle';
 
-/** Selects for the `targetMuscle` and `secondaryMuscles` controls of an exercise form. */
 @Component({
   selector: 'app-muscle-fields',
   imports: [ReactiveFormsModule, MatFormFieldModule, MatSelectModule, TranslateModule],
@@ -17,7 +16,6 @@ export class MuscleFieldsComponent {
 
   protected readonly muscles = Object.values(Muscle);
 
-  // A muscle is either the target or a secondary one, never both.
   protected targetSelected(target: Muscle): void {
     const secondary = this.form().controls['secondaryMuscles'];
     secondary.setValue((secondary.value ?? []).filter((muscle: Muscle) => muscle !== target));

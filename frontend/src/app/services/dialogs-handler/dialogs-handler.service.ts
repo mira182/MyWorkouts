@@ -68,7 +68,6 @@ export class DialogsHandlerService {
       maxWidth: '95vw',
       height: '90dvh',
       hasBackdrop: true,
-      // Closed only through its button, so that the caller learns what was added.
       disableClose: true,
     });
   }

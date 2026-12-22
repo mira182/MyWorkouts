@@ -42,7 +42,6 @@ describe('ExerciseCatalogDialogComponent', () => {
         {
           provide: ExerciseService,
           useValue: {
-            // Named differently from the catalogue entry it is linked to.
             getAllExercises: () => of([{id: 7, name: 'My fly', type: 'WEIGHTED_REPS', category: 'CHEST', catalogId: '3'}]),
             createExercise: (exercise: Exercise) => {
               created.push(exercise);

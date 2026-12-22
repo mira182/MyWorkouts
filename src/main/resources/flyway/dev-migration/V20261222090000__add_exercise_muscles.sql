@@ -1,15 +1,8 @@
--- Target muscle, secondary muscles and the link to the exercise catalogue.
---
--- Additive on purpose, so that the previous app version keeps working on this schema and the
--- app can be rolled back without touching the database: the columns are nullable or have a
--- default, and no existing column or value changes.
 ALTER TABLE exercise
     ADD COLUMN IF NOT EXISTS target_muscle     VARCHAR(50),
     ADD COLUMN IF NOT EXISTS secondary_muscles VARCHAR(50)[] NOT NULL DEFAULT '{}',
     ADD COLUMN IF NOT EXISTS catalog_id        VARCHAR(10);
 
--- Fill in the known exercises. An exercise under any other name stays empty and can be set in
--- the edit dialog. catalog_id is only set where the catalogue describes the same movement.
 UPDATE exercise e
 SET target_muscle     = known.target_muscle,
     secondary_muscles = known.secondary_muscles::VARCHAR(50)[],

@@ -20,7 +20,6 @@ import {ExerciseService} from '../../../services/rest/exercise/exercise.service'
 import {SnackBarService} from '../../../services/snack-bar/snack-bar.service';
 import {ExerciseDetailsComponent} from '../../exercise-details/exercise-details.component';
 
-/** Browse the exercise catalogue and add entries to the user's own exercises. */
 @Component({
   selector: 'app-exercise-catalog-dialog',
   imports: [
@@ -65,7 +64,6 @@ export class ExerciseCatalogDialogComponent implements OnInit {
   protected readonly loading = signal(true);
   protected readonly saving = signal(false);
 
-  // Names and catalogue ids of the exercises the user already has.
   private readonly owned = signal<ReadonlySet<string>>(new Set());
   private lastAdded: Exercise | undefined;
 
@@ -85,7 +83,6 @@ export class ExerciseCatalogDialogComponent implements OnInit {
           || (this.includeSecondary() && exercise.secondaryMuscles.includes(muscle)));
     });
 
-    // Exercises that target the muscle come before those that only assist with it.
     return muscle
       ? [...found.filter(e => e.targetMuscle === muscle), ...found.filter(e => e.targetMuscle !== muscle)]
       : found;

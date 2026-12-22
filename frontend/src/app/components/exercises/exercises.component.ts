@@ -200,7 +200,6 @@ export class ExercisesComponent extends Unsubscribe implements OnInit {
     this.loadExercisesByCategory(category);
   }
 
-  // ALL exercises back the search autocomplete.
   private loadAllExercises(): void {
     this.exerciseService.getAllExercises()
       .pipe(take(1))

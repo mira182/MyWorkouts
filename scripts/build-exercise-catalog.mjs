@@ -1,17 +1,8 @@
 #!/usr/bin/env node
-// Builds frontend/src/assets/exercise-catalog/exercises.json from the upstream dataset
-// https://github.com/hasaneyldrm/exercises-dataset (data/exercises.json).
-//
-// Usage: node scripts/build-exercise-catalog.mjs <path to upstream data/exercises.json>
-//
-// Only the MIT-licensed text data is used. The dataset's images and GIFs are © Gym visual and
-// are NOT covered by that licence, so nothing that references them is copied.
 
 import {readFileSync, writeFileSync} from 'node:fs';
 import {fileURLToPath} from 'node:url';
 
-// Upstream names the same muscle in several ways ("delts", "deltoids", "shoulders"); the
-// app keeps one value for each. Values must exist in the Muscle enum (backend and frontend).
 const MUSCLES = {
   CHEST: ['pectorals', 'chest', 'upper chest'],
   SERRATUS: ['serratus anterior'],
@@ -39,8 +30,6 @@ const MUSCLES = {
 const MUSCLE_BY_UPSTREAM_NAME = new Map(
   Object.entries(MUSCLES).flatMap(([muscle, names]) => names.map(name => [name, muscle])));
 
-// The app's own categories stay as they are. A new enum value would make an older app
-// version fail on exercises saved with it, which would break rolling back.
 const CATEGORY_BY_BODY_PART = {
   'back': 'BACK',
   'chest': 'CHEST',
@@ -101,7 +90,6 @@ const catalog = JSON.parse(readFileSync(source, 'utf8'))
   .map(exercise => {
     const targetMuscle = toMuscle(exercise.target);
     const title = toTitleCase(exercise.name);
-    // Exercise names are unique in the app, and a few upstream names repeat.
     const count = (usedNames.get(title) ?? 0) + 1;
     usedNames.set(title, count);
 
@@ -121,6 +109,5 @@ const catalog = JSON.parse(readFileSync(source, 'utf8'))
 
 const target = fileURLToPath(
   new URL('../frontend/src/assets/exercise-catalog/exercises.json', import.meta.url));
-// One exercise per line keeps the diff readable when the dataset is updated.
 writeFileSync(target, `[\n${catalog.map(exercise => JSON.stringify(exercise)).join(',\n')}\n]\n`);
 console.log(`Wrote ${catalog.length} exercises to ${target}`);
