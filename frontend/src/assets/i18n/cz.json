@@ -125,7 +125,8 @@
     "trainings": "Tréninky",
     "export": "Export",
     "import": "Import",
-    "undo-last": "Vrátit poslední"
+    "undo-last": "Vrátit poslední",
+    "clear-filters": "Zrušit filtry"
   },
   "TITLES": {
     "menu-key-dialog": "Váš klíč",
@@ -166,7 +167,8 @@
   "TEXTS": {
     "no-workouts": "Žádný trénink",
     "no-training-plans": "Žádné tréninkové plány",
-    "no-exercises-category": "V této kategorii zatím nejsou žádné cviky."
+    "no-exercises-category": "V této kategorii zatím nejsou žádné cviky.",
+    "no-exercises-filter": "Filtrům neodpovídá žádný cvik."
   },
   "MESSAGES": {
     "delete-exercise-question": "Opravdu chcete smazat cvik?",
@@ -289,14 +291,11 @@
     "CARDIO": "Kardio"
   },
   "CATALOG": {
-    "title": "Katalog cviků",
     "muscle": "Hlavní sval",
     "equipment": "Vybavení",
     "any": "Vše",
     "include-secondary": "I tam, kde je vedlejším svalem",
     "count": "Počet cviků: {{count}}",
-    "add": "Přidat do mých cviků",
-    "added": "V mých cvicích",
     "show-more": "Zobrazit další"
   }
 }

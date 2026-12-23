@@ -125,7 +125,8 @@
     "trainings": "Trainings",
     "export": "Export",
     "import": "Import",
-    "undo-last": "Undo last"
+    "undo-last": "Undo last",
+    "clear-filters": "Clear filters"
   },
   "TITLES": {
     "menu-key-dialog": "Menu key",
@@ -166,7 +167,8 @@
   "TEXTS": {
     "no-workouts": "No workouts today.",
     "no-training-plans": "No training plans",
-    "no-exercises-category": "No exercises in this category yet."
+    "no-exercises-category": "No exercises in this category yet.",
+    "no-exercises-filter": "No exercises match these filters."
   },
   "MESSAGES": {
     "delete-exercise-question": "Do you really want to delete exercise?",
@@ -285,14 +287,11 @@
     "CARDIO": "Cardio"
   },
   "CATALOG": {
-    "title": "Exercise catalogue",
     "muscle": "Target muscle",
     "equipment": "Equipment",
     "any": "Any",
     "include-secondary": "Also where it is a secondary muscle",
     "count": "{{count}} exercises",
-    "add": "Add to my exercises",
-    "added": "In my exercises",
     "show-more": "Show more"
   }
 }

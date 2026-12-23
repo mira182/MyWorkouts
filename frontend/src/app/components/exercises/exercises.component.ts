@@ -1,25 +1,29 @@
-import {Component, computed, OnInit, signal, ViewChild} from '@angular/core';
+import {Component, computed, linkedSignal, OnInit, signal} from '@angular/core';
 import {Exercise} from "../../model/exercise/exercise";
 import {SnackBarService} from "../../services/snack-bar/snack-bar.service";
 import {TranslateModule} from "@ngx-translate/core";
 import {DialogsHandlerService} from "../../services/dialogs-handler/dialogs-handler.service";
-import {combineLatest, filter, finalize, mergeMap, take, takeUntil} from "rxjs";
+import {combineLatest, filter, finalize, mergeMap, take} from "rxjs";
+import {toSignal} from "@angular/core/rxjs-interop";
 import {FormControl, ReactiveFormsModule} from "@angular/forms";
-import {map, startWith} from "rxjs/operators";
 import {searchExercises} from "../../model/exercise/exercise-search";
+import {ExerciseFilters, filterExercises} from "../../model/exercise/exercise-filter";
+import {Muscle} from "../../model/exercise/muscle";
+import {ExerciseCatalogService} from "../../services/exercise-catalog/exercise-catalog.service";
 import {Urls} from "../../model/urls";
 import {ExerciseHelperService} from "../../services/exercise-helper/exercise-helper.service";
 import {CommonModule} from "@angular/common";
 import {MatFormFieldModule} from "@angular/material/form-field";
 import {MatAutocompleteModule, MatAutocompleteSelectedEvent} from "@angular/material/autocomplete";
-import {MatTabChangeEvent, MatTabGroup, MatTabsModule} from "@angular/material/tabs";
+import {MatTabChangeEvent, MatTabsModule} from "@angular/material/tabs";
 import {MatExpansionModule} from "@angular/material/expansion";
 import {MatButton, MatIconButton, MatMiniFabButton} from "@angular/material/button";
 import {MatTooltipModule} from "@angular/material/tooltip";
 import {MatIcon} from "@angular/material/icon";
 import {MatInput} from "@angular/material/input";
+import {MatSelectModule} from "@angular/material/select";
+import {MatCheckbox} from "@angular/material/checkbox";
 import {PageHeaderLayoutComponent} from "../layouts/page-header-layout/page-header-layout.component";
-import {Unsubscribe} from "../unsubscribe/unsubscribe";
 import {CatalogMediaComponent} from '../catalog-media/catalog-media.component';
 import {ExerciseTileComponent} from '../exercise-tile/exercise-tile.component';
 import {MatButtonToggleModule} from '@angular/material/button-toggle';
@@ -47,6 +51,8 @@ import {EmptyStateComponent} from "../empty-state/empty-state.component";
         MatTooltipModule,
         MatIcon,
         MatInput,
+        MatSelectModule,
+        MatCheckbox,
         PageHeaderLayoutComponent,
         CatalogMediaComponent,
         ExerciseTileComponent,
@@ -55,11 +61,11 @@ import {EmptyStateComponent} from "../empty-state/empty-state.component";
         EmptyStateComponent,
     ]
 })
-export class ExercisesComponent extends Unsubscribe implements OnInit {
+export class ExercisesComponent implements OnInit {
 
   private static readonly PAGE_SIZE = 40;
 
-  protected exercises: Exercise[] = [];
+  private readonly exercises = signal<Exercise[]>([]);
 
   protected exerciseCategories = signal<string[]>([]);
 
@@ -67,31 +73,65 @@ export class ExercisesComponent extends Unsubscribe implements OnInit {
 
   readonly IMAGE_BASE_URL = Urls.IMAGE_BASE_URL;
 
-  // Signal rather than an Observable + async pipe: signal reads drive change detection
-  // directly in this zoneless app, and the template stays free of the async pipe.
-  protected filteredExercises = signal<Exercise[]>([]);
+  protected readonly searchExerciseFormControl = new FormControl('', {nonNullable: true});
 
-  protected searchExerciseFormControl = new FormControl();
+  private readonly searchText = toSignal(this.searchExerciseFormControl.valueChanges, {initialValue: ''});
 
-  protected exercisesByCategory = signal<Exercise[]>([]);
+  protected readonly muscles = Object.values(Muscle);
 
-  private readonly shownCount = signal(ExercisesComponent.PAGE_SIZE);
+  protected readonly muscle = signal<Muscle | null>(null);
 
-  protected readonly visibleExercises = computed(() => this.exercisesByCategory().slice(0, this.shownCount()));
+  protected readonly includeSecondary = signal(false);
+
+  protected readonly equipment = signal<string | null>(null);
+
+  private readonly filters = computed<ExerciseFilters>(() => ({
+    muscle: this.muscle(),
+    includeSecondary: this.includeSecondary(),
+    equipment: this.equipment(),
+  }));
+
+  protected readonly isFiltering = computed(() => !!this.muscle() || !!this.equipment());
+
+  private readonly equipmentByCatalogId = signal<ReadonlyMap<string, string>>(new Map());
+
+  protected readonly equipmentOptions = computed(() => [...new Set(this.equipmentByCatalogId().values())].sort());
+
+  private readonly matchingExercises = computed(() =>
+    filterExercises(this.exercises(), this.filters(), this.equipmentByCatalogId()));
+
+  protected readonly suggestedExercises = computed(() => this.searchText()
+    ? searchExercises(this.matchingExercises(), this.searchText()).slice(0, ExercisesComponent.PAGE_SIZE)
+    : []);
+
+  protected readonly activeCategory = signal('');
+
+  protected readonly activeTabIndex = computed(() =>
+    Math.max(this.exerciseCategories().indexOf(this.activeCategory()), 0));
+
+  private readonly exercisesByCategory = signal<Exercise[]>([]);
+
+  protected readonly listedExercises = computed(() =>
+    this.isFiltering() ? this.matchingExercises() : this.exercisesByCategory());
+
+  private readonly shownCount = linkedSignal({
+    source: this.filters,
+    computation: () => ExercisesComponent.PAGE_SIZE,
+  });
+
+  protected readonly visibleExercises = computed(() => this.listedExercises().slice(0, this.shownCount()));
 
   // Set when an exercise is picked from search, so its panel flashes + scrolls into view.
   protected highlightedExerciseId = signal<number | null>(null);
 
   protected categoryLoading = signal(false);
 
-  @ViewChild("exerciseTabs", { static: false }) exerciseTabs: MatTabGroup;
-
   constructor(private readonly exerciseService: ExerciseService,
               private readonly snackBarService: SnackBarService,
               protected readonly exerciseHelper: ExerciseHelperService,
               private readonly dialogsHandler: DialogsHandlerService,
-              protected readonly exerciseLayout: ExerciseLayoutService) {
-    super();
+              protected readonly exerciseLayout: ExerciseLayoutService,
+              private readonly catalogService: ExerciseCatalogService) {
   }
 
   public ngOnInit(): void {
@@ -117,27 +157,29 @@ export class ExercisesComponent extends Unsubscribe implements OnInit {
       });
 
     this.loadAllExercises();
-
-    // keep the search suggestions in sync with what's typed
-    this.searchExerciseFormControl.valueChanges
-      .pipe(
-        startWith(''),
-        map(state => state ? this.searchExercises(state) : []),
-        takeUntil(this.unSubscribe),
-      )
-      .subscribe(exercises => this.filteredExercises.set(exercises.slice(0, ExercisesComponent.PAGE_SIZE)));
+    this.loadEquipment();
   }
 
   protected clearSearch(): void {
     this.searchExerciseFormControl.setValue('');
   }
 
-  // When a search result is picked, jump to that exercise's category tab.
+  protected clearFilters(): void {
+    this.muscle.set(null);
+    this.includeSecondary.set(false);
+    this.equipment.set(null);
+  }
+
+  // When a search result is picked, jump to that exercise's category tab, or to its place in the filtered list.
   protected onExerciseSelected(event: MatAutocompleteSelectedEvent): void {
-    const exercise = this.exercises.find(e => e.name === event.option.value);
+    const exercise = this.exercises().find(e => e.name === event.option.value);
     if (exercise) {
       this.highlightedExerciseId.set(exercise.id);
-      this.loadExercisesByCategory(exercise.category);
+      if (this.isFiltering()) {
+        this.showHighlighted();
+      } else {
+        this.loadExercisesByCategory(exercise.category);
+      }
     }
     this.clearSearch();
   }
@@ -161,10 +203,6 @@ export class ExercisesComponent extends Unsubscribe implements OnInit {
     setTimeout(() => this.highlightedExerciseId.set(null), 2400);
   }
 
-  private searchExercises(value: string): Exercise[] {
-    return searchExercises(this.exercises, value);
-  }
-
   protected createExercise() {
     this.dialogsHandler.openCreateExerciseDialog().afterClosed()
       .pipe(
@@ -174,23 +212,12 @@ export class ExercisesComponent extends Unsubscribe implements OnInit {
       )
       .subscribe({
         next: (exercise) => {
+          this.clearFilters();
+          this.loadAllExercises();
           this.loadExercisesByCategory(exercise.category);
           this.snackBarService.showSuccessSnackBar('ALERT.successfully-saved');
         },
         error: err => this.snackBarService.showErrorSnackBar(err),
-      });
-  }
-
-  protected openCatalog(): void {
-    this.dialogsHandler.openExerciseCatalogDialog().afterClosed()
-      .pipe(
-        filter(lastAdded => !isNil(lastAdded)),
-        take(1),
-      )
-      .subscribe(lastAdded => {
-        this.highlightedExerciseId.set(lastAdded.id);
-        this.loadExercisesByCategory(lastAdded.category);
-        this.loadAllExercises();
       });
   }
 
@@ -202,26 +229,37 @@ export class ExercisesComponent extends Unsubscribe implements OnInit {
     this.shownCount.update(count => count + ExercisesComponent.PAGE_SIZE);
   }
 
-  private countUpToHighlighted(exercises: Exercise[]): number {
-    const position = exercises.findIndex(exercise => exercise.id === this.highlightedExerciseId());
-    return Math.max(position + 1, ExercisesComponent.PAGE_SIZE);
+  private showHighlighted(): void {
+    const position = this.listedExercises().findIndex(exercise => exercise.id === this.highlightedExerciseId());
+    this.shownCount.set(Math.max(position + 1, ExercisesComponent.PAGE_SIZE));
+    this.scrollToHighlighted();
   }
 
-  protected exerciseEdited(category: string): void {
+  protected exerciseEdited(): void {
     this.loadAllExercises();
-    this.loadExercisesByCategory(category);
+    this.loadExercisesByCategory(this.activeCategory());
   }
 
   private loadAllExercises(): void {
     this.exerciseService.getAllExercises()
       .pipe(take(1))
       .subscribe({
-        next: exercises => this.exercises = exercises,
+        next: exercises => this.exercises.set(exercises),
+        error: err => this.snackBarService.showErrorSnackBar(err),
+      });
+  }
+
+  private loadEquipment(): void {
+    this.catalogService.getAll()
+      .pipe(take(1))
+      .subscribe({
+        next: catalog => this.equipmentByCatalogId.set(new Map(catalog.map(({id, equipment}) => [id, equipment]))),
         error: err => this.snackBarService.showErrorSnackBar(err),
       });
   }
 
   private loadExercisesByCategory(category: string): void {
+    this.activeCategory.set(category);
     this.categoryLoading.set(true);
     this.exerciseService.getAllExercisesByCategory(category)
       .pipe(
@@ -231,23 +269,9 @@ export class ExercisesComponent extends Unsubscribe implements OnInit {
       .subscribe({
         next: exercises => {
           this.exercisesByCategory.set(exercises)
-          this.shownCount.set(this.countUpToHighlighted(exercises))
-          this.goToTab(category)
-          this.scrollToHighlighted()
+          this.showHighlighted()
         },
         error: err => this.snackBarService.showErrorSnackBar(err),
       })
-  }
-
-  // Define a method to map the label to the tab index and switch tabs
-  private goToTab(label: string): void {
-    const tabLabels = this.exerciseTabs._tabs.toArray().map(tab => tab.textLabel);
-    const tabIndex = tabLabels.indexOf(label);
-
-    if (tabIndex !== -1) {
-      this.exerciseTabs.selectedIndex = tabIndex;
-    } else {
-      console.error(`Tab with label '${label}' not found!`);
-    }
   }
 }
