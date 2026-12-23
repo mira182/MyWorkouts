@@ -53,7 +53,6 @@ services:
       - "/volume2/Apps/MyWorkouts/logs:/usr/app/logs"
       - "/volume2/Apps/MyWorkouts/img:/usr/app/img"
       - "/volume2/Apps/MyWorkouts/export:/usr/app/export"
-      - "/volume2/Apps/MyWorkouts/tokens:/usr/app/tokens"
       - "/volume2/Apps/MyWorkouts/catalog-media:/usr/app/catalog-media"
     networks:
       - myworkouts-backend

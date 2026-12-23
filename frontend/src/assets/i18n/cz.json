@@ -67,8 +67,6 @@
   },
   "ALERT": {
     "successfully-saved": "Úspěšně uloženo.",
-    "update-weight-report-failed": "Aktualizace reportu o váze selhalo",
-    "update-weight-report-successful": "Úspěšně aktualizováno.",
     "successfully-updated": "Úspěšně aktualizováno.",
     "update-failed": "Aktualizace selhala.",
     "no-weight-data": "Žádná data o váze!",
@@ -180,7 +178,6 @@
     "weight": "Moje váha",
     "update": "Aktualizuj",
     "loading": "Načítá se...",
-    "report": "Ukaž report",
     "chart-weight": "Váha",
     "chart-mass": "Tuk a svalová hmota",
     "chart-ratio": "Podíl tuku a svalů",
