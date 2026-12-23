@@ -1,0 +1,13 @@
+@if (url(); as source) {
+  <img [src]="source" [alt]="alt()" title="© Gym visual"
+       class="block w-full aspect-square rounded object-contain bg-white">
+} @else {
+  <div class="w-full aspect-square rounded grid place-items-center bg-[var(--brand-primary-softer)]">
+    <mat-icon class="text-[var(--brand-primary)] opacity-40">fitness_center</mat-icon>
+  </div>
+}
+
+@if (kind() === 'animation') {
+  <a href="https://gymvisual.com/" target="_blank" rel="noopener"
+     class="block pt-1 text-center text-xs opacity-60">© Gym visual — https://gymvisual.com/</a>
+}

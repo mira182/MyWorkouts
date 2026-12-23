@@ -40,7 +40,7 @@ build/
 ### Runtime output ###
 logs/
 tokens/
-catalog-media/
+/catalog-media/
 
 ### graphify ###
 graphify-out/
