@@ -5,10 +5,6 @@
     </div>
 
     <div headerActions>
-      <button mat-mini-fab matTooltip="{{'CATALOG.title' | translate}}" (click)="openCatalog()">
-        <mat-icon>library_add</mat-icon>
-      </button>
-
       <button mat-mini-fab matTooltip="{{'BUTTON.create-exercise' | translate}}" (click)="createExercise()">
         <mat-icon>add</mat-icon>
       </button>
@@ -30,7 +26,7 @@
         </button>
       }
       <mat-autocomplete #auto="matAutocomplete" (optionSelected)="onExerciseSelected($event)">
-        @for (exercise of filteredExercises(); track exercise) {
+        @for (exercise of suggestedExercises(); track exercise) {
           <mat-option [value]="exercise.name">
             <div class="flex flex-row items-center gap-3">
               @if (exercise.catalogId && !exerciseHelper.getExerciseIconPath(exercise)) {
@@ -68,40 +64,82 @@
     </mat-button-toggle-group>
   </div>
 
-  <mat-tab-group #exerciseTabs class="w-full px-4 sm:w-4/5 sm:mx-auto sm:px-0" mat-align-tabs="center" [disablePagination]="true"
-                 (selectedTabChange)="tabChange($event)">
-    @for (category of exerciseCategories(); track category) {
-      <mat-tab label="{{ category }}">
-        <ng-template matTabContent>
-          @if (categoryLoading()) {
-            <div class="flex flex-col items-center gap-3 py-4">
-              <app-skeleton class="h-16 w-[340px] max-w-full"></app-skeleton>
-              <app-skeleton class="h-16 w-[340px] max-w-full"></app-skeleton>
-              <app-skeleton class="h-16 w-[340px] max-w-full"></app-skeleton>
-            </div>
-          } @else if (exercisesByCategory().length === 0) {
-            <app-empty-state icon="fitness_center" [message]="'TEXTS.no-exercises-category' | translate"></app-empty-state>
-          } @else {
-            <div class="grid gap-3 py-3"
-                 [ngClass]="exerciseLayout.layout() === 'grid'
-                   ? 'grid-cols-[repeat(auto-fill,minmax(9.5rem,1fr))]'
-                   : 'grid-cols-1 max-w-2xl mx-auto'">
-              @for (exercise of visibleExercises(); track exercise.id) {
-                <app-exercise-tile [exercise]="exercise"
-                                   [layout]="exerciseLayout.layout()"
-                                   [attr.data-exercise-id]="exercise.id"
-                                   [class.exercise-highlight]="exercise.id === highlightedExerciseId()"
-                                   (exerciseEdited)="exerciseEdited(category)"></app-exercise-tile>
-              }
-            </div>
-            @if (visibleExercises().length < exercisesByCategory().length) {
-              <div class="flex justify-center pb-3">
-                <button mat-button (click)="showMore()">{{ 'CATALOG.show-more' | translate }}</button>
-              </div>
-            }
-          }
-        </ng-template>
-      </mat-tab>
-    }
-  </mat-tab-group>
+  <div class="grid grid-cols-2 gap-3 pt-1 px-4 sm:w-4/5 sm:mx-auto sm:px-0">
+    <mat-form-field appearance="outline" subscriptSizing="dynamic" class="min-w-0">
+      <mat-label>{{ 'CATALOG.muscle' | translate }}</mat-label>
+      <mat-select [(value)]="muscle">
+        <mat-option [value]="null">{{ 'CATALOG.any' | translate }}</mat-option>
+        @for (option of muscles; track option) {
+          <mat-option [value]="option">{{ 'MUSCLE.' + option | translate }}</mat-option>
+        }
+      </mat-select>
+    </mat-form-field>
+
+    <mat-form-field appearance="outline" subscriptSizing="dynamic" class="min-w-0">
+      <mat-label>{{ 'CATALOG.equipment' | translate }}</mat-label>
+      <mat-select class="capitalize" [(value)]="equipment">
+        <mat-option [value]="null">{{ 'CATALOG.any' | translate }}</mat-option>
+        @for (option of equipmentOptions(); track option) {
+          <mat-option [value]="option"><span class="capitalize">{{ option }}</span></mat-option>
+        }
+      </mat-select>
+    </mat-form-field>
+  </div>
+
+  @if (isFiltering()) {
+    <div class="px-4 sm:w-4/5 sm:mx-auto sm:px-0">
+      @if (muscle()) {
+        <mat-checkbox [checked]="includeSecondary()" (change)="includeSecondary.set($event.checked)">
+          {{ 'CATALOG.include-secondary' | translate }}
+        </mat-checkbox>
+      }
+      <div class="flex items-center justify-between gap-3">
+        <span class="text-sm opacity-70">{{ 'CATALOG.count' | translate: {count: listedExercises().length} }}</span>
+        <button mat-button (click)="clearFilters()">{{ 'BUTTON.clear-filters' | translate }}</button>
+      </div>
+      <ng-container [ngTemplateOutlet]="exerciseTiles"></ng-container>
+    </div>
+  } @else {
+    <mat-tab-group class="w-full px-4 sm:w-4/5 sm:mx-auto sm:px-0" mat-align-tabs="center" [disablePagination]="true"
+                   [selectedIndex]="activeTabIndex()"
+                   (selectedTabChange)="tabChange($event)">
+      @for (category of exerciseCategories(); track category) {
+        <mat-tab label="{{ category }}">
+          <ng-template matTabContent>
+            <ng-container [ngTemplateOutlet]="exerciseTiles"></ng-container>
+          </ng-template>
+        </mat-tab>
+      }
+    </mat-tab-group>
+  }
 </div>
+
+<ng-template #exerciseTiles>
+  @if (categoryLoading()) {
+    <div class="flex flex-col items-center gap-3 py-4">
+      <app-skeleton class="h-16 w-[340px] max-w-full"></app-skeleton>
+      <app-skeleton class="h-16 w-[340px] max-w-full"></app-skeleton>
+      <app-skeleton class="h-16 w-[340px] max-w-full"></app-skeleton>
+    </div>
+  } @else if (listedExercises().length === 0) {
+    <app-empty-state icon="fitness_center" [message]="(isFiltering() ? 'TEXTS.no-exercises-filter' : 'TEXTS.no-exercises-category') | translate"></app-empty-state>
+  } @else {
+    <div class="grid gap-3 py-3"
+         [ngClass]="exerciseLayout.layout() === 'grid'
+           ? 'grid-cols-[repeat(auto-fill,minmax(9.5rem,1fr))]'
+           : 'grid-cols-1 max-w-2xl mx-auto'">
+      @for (exercise of visibleExercises(); track exercise.id) {
+        <app-exercise-tile [exercise]="exercise"
+                           [layout]="exerciseLayout.layout()"
+                           [attr.data-exercise-id]="exercise.id"
+                           [class.exercise-highlight]="exercise.id === highlightedExerciseId()"
+                           (exerciseEdited)="exerciseEdited()"></app-exercise-tile>
+      }
+    </div>
+    @if (visibleExercises().length < listedExercises().length) {
+      <div class="flex justify-center pb-3">
+        <button mat-button (click)="showMore()">{{ 'CATALOG.show-more' | translate }}</button>
+      </div>
+    }
+  }
+</ng-template>
