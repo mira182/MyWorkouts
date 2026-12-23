@@ -11,6 +11,7 @@ import {ExerciseHelperService} from '../../services/exercise-helper/exercise-hel
 import {ExerciseLayout} from '../../services/exercise-layout/exercise-layout.service';
 import {ExerciseService} from '../../services/rest/exercise/exercise.service';
 import {SnackBarService} from '../../services/snack-bar/snack-bar.service';
+import {FirstFrameDirective} from '../../directives/first-frame.directive';
 import {CatalogMediaComponent} from '../catalog-media/catalog-media.component';
 import {
   ExerciseDialogAction,
@@ -20,7 +21,7 @@ import {
 
 @Component({
   selector: 'app-exercise-tile',
-  imports: [MatIcon, TranslateModule, CatalogMediaComponent],
+  imports: [MatIcon, TranslateModule, CatalogMediaComponent, FirstFrameDirective],
   templateUrl: './exercise-tile.component.html',
   host: {class: 'block'},
 })
@@ -45,9 +46,12 @@ export class ExerciseTileComponent {
   protected readonly isGrid = computed(() => this.layout() === 'grid');
 
   protected readonly ownPictureUrl = computed(() => {
-    const path = this.exerciseHelper.getExerciseStillPath(this.exercise());
+    const path = this.exerciseHelper.getExerciseImagePath(this.exercise())
+      || this.exerciseHelper.getExerciseIconPath(this.exercise());
     return path ? Urls.IMAGE_BASE_URL + path : undefined;
   });
+
+  protected readonly isAnimated = computed(() => !!this.ownPictureUrl()?.toLowerCase().endsWith('.gif'));
 
   protected open(): void {
     this.dialog.open<ExerciseImageDialogComponent, ExerciseDialogData, ExerciseDialogAction>(ExerciseImageDialogComponent, {

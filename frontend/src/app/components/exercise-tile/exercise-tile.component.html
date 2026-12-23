@@ -2,9 +2,19 @@
         class="flex w-full h-full overflow-hidden rounded-2xl p-0 text-left text-inherit cursor-pointer border border-solid border-[var(--brand-primary-soft)] bg-[var(--brand-primary-softer)] transition-colors hover:border-[var(--brand-primary)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--brand-primary)]"
         [class.flex-col]="isGrid()"
         [class.items-center]="!isGrid()">
-  <div class="shrink-0 aspect-square bg-white" [class.w-full]="isGrid()" [class.w-20]="!isGrid()">
+  <div class="relative shrink-0 aspect-square bg-white" [class.w-full]="isGrid()" [class.w-20]="!isGrid()">
     @if (ownPictureUrl(); as url) {
-      <img [src]="url" [alt]="exercise().name" loading="lazy" class="block w-full h-full object-contain">
+      @if (isAnimated()) {
+        @defer (on viewport) {
+          <canvas [appFirstFrame]="url" role="img" [attr.aria-label]="exercise().name"
+                  class="absolute inset-0 w-full h-full object-contain"></canvas>
+        } @placeholder {
+          <div class="w-full h-full"></div>
+        }
+      } @else {
+        <img [src]="url" [alt]="exercise().name" loading="lazy"
+             class="absolute inset-0 w-full h-full object-contain">
+      }
     } @else if (exercise().catalogId; as catalogId) {
       @defer (on viewport) {
         <app-catalog-media [catalogId]="catalogId" [alt]="exercise().name"></app-catalog-media>

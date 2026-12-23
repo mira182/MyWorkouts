@@ -42,8 +42,16 @@ describe('ExerciseTileComponent', () => {
     fixture.detectChanges();
   });
 
-  it('shows the still picture instead of an animated one', () => {
-    expect(fixture.nativeElement.querySelector('img').getAttribute('src')).toContain('icons/press.png');
+  it('never shows an animated picture as an image', () => {
+    expect(fixture.nativeElement.querySelector('img')).toBeNull();
+  });
+
+  it('shows a still picture as an image', () => {
+    const pictures = [{id: 3, name: 'press.png', relativePath: 'images', type: PictureType.EXERCISE_IMAGE}];
+    fixture.componentRef.setInput('exercise', {...exercise, pictures});
+    fixture.detectChanges();
+
+    expect(fixture.nativeElement.querySelector('img').getAttribute('src')).toContain('images/press.png');
   });
 
   it('opens the edit dialog when edit is chosen in the details', () => {

@@ -21,11 +21,6 @@ export class ExerciseHelperService {
     return picture ? picture.relativePath + '/' + picture.name : "";
   }
 
-  public getExerciseStillPath(exercise: Exercise): string {
-    const imagePath = this.getExerciseImagePath(exercise);
-    return imagePath && !imagePath.toLowerCase().endsWith('.gif') ? imagePath : this.getExerciseIconPath(exercise);
-  }
-
   getPictureByType(exercise: Exercise, pictureType : PictureType) : Picture {
     return exercise.pictures?.find(picture => picture.type === pictureType);
   }
