@@ -1,56 +1,10 @@
 <div class="flex flex-col gap-2">
   <app-page-header-layout>
-    <!-- Hide the title on phones while the search is expanded so the field has room. -->
-    <div headerTitle [class.hidden]="searchOpen()" class="sm:block">
+    <div headerTitle>
       <div>{{ 'TITLES.exercises' | translate }}</div>
     </div>
 
     <div headerActions>
-      <!-- Inline-expanding search: grows out of the header when the icon is clicked. -->
-      <div class="overflow-hidden transition-all duration-300"
-           [ngClass]="searchOpen() ? 'w-56 sm:w-72' : 'w-0 opacity-0'">
-        <mat-form-field appearance="outline" subscriptSizing="dynamic" class="w-56 sm:w-72">
-          <mat-icon matIconPrefix>search</mat-icon>
-          <input matInput #searchInput
-            [placeholder]="'EXERCISE.search' | translate"
-            aria-label="Exercise"
-            [matAutocomplete]="auto"
-            [formControl]="searchExerciseFormControl"
-            (keydown.escape)="closeSearch()">
-          <button mat-icon-button matIconSuffix matTooltip="{{'BUTTON.close' | translate}}" (click)="closeSearch()">
-            <mat-icon>close</mat-icon>
-          </button>
-          <mat-autocomplete #auto="matAutocomplete" (optionSelected)="onExerciseSelected($event)">
-            @for (exercise of filteredExercises(); track exercise) {
-              <mat-option [value]="exercise.name">
-                <div class="flex flex-row items-center gap-3">
-                  @if (exercise.catalogId && !exerciseHelper.getExerciseIconPath(exercise)) {
-                    @defer (on viewport) {
-                      <app-catalog-media class="w-10 shrink-0" [catalogId]="exercise.catalogId"></app-catalog-media>
-                    } @placeholder {
-                      <div class="w-10 h-10 shrink-0"></div>
-                    }
-                  } @else {
-                    <img loading="lazy" [src]="IMAGE_BASE_URL + exerciseHelper.getExerciseIconPath(exercise)"
-                         width="40" height="40" class="rounded" alt="">
-                  }
-                  <div class="flex flex-col leading-tight">
-                    <span>{{ exercise.name }}</span>
-                    <small class="opacity-60">{{ exercise.category }}</small>
-                  </div>
-                </div>
-              </mat-option>
-            }
-          </mat-autocomplete>
-        </mat-form-field>
-      </div>
-
-      @if (!searchOpen()) {
-        <button mat-mini-fab matTooltip="{{'EXERCISE.search' | translate}}" (click)="openSearch()">
-          <mat-icon>search</mat-icon>
-        </button>
-      }
-
       <button mat-mini-fab matTooltip="{{'CATALOG.title' | translate}}" (click)="openCatalog()">
         <mat-icon>library_add</mat-icon>
       </button>
@@ -61,8 +15,45 @@
     </div>
   </app-page-header-layout>
 
-  <div class="flex justify-end px-4 sm:w-4/5 sm:mx-auto sm:px-0">
-    <mat-button-toggle-group hideSingleSelectionIndicator
+  <div class="flex items-center gap-3 px-4 sm:w-4/5 sm:mx-auto sm:px-0">
+    <mat-form-field appearance="outline" subscriptSizing="dynamic" class="flex-1 min-w-0">
+      <mat-icon matIconPrefix>search</mat-icon>
+      <input matInput
+        [placeholder]="'EXERCISE.search' | translate"
+        [attr.aria-label]="'EXERCISE.search' | translate"
+        [matAutocomplete]="auto"
+        [formControl]="searchExerciseFormControl"
+        (keydown.escape)="clearSearch()">
+      @if (searchExerciseFormControl.value) {
+        <button mat-icon-button matIconSuffix [attr.aria-label]="'BUTTON.close' | translate" (click)="clearSearch()">
+          <mat-icon>close</mat-icon>
+        </button>
+      }
+      <mat-autocomplete #auto="matAutocomplete" (optionSelected)="onExerciseSelected($event)">
+        @for (exercise of filteredExercises(); track exercise) {
+          <mat-option [value]="exercise.name">
+            <div class="flex flex-row items-center gap-3">
+              @if (exercise.catalogId && !exerciseHelper.getExerciseIconPath(exercise)) {
+                @defer (on viewport) {
+                  <app-catalog-media class="w-10 shrink-0" [catalogId]="exercise.catalogId"></app-catalog-media>
+                } @placeholder {
+                  <div class="w-10 h-10 shrink-0"></div>
+                }
+              } @else {
+                <img loading="lazy" [src]="IMAGE_BASE_URL + exerciseHelper.getExerciseIconPath(exercise)"
+                     width="40" height="40" class="rounded" alt="">
+              }
+              <div class="flex flex-col leading-tight">
+                <span>{{ exercise.name }}</span>
+                <small class="opacity-60">{{ exercise.category }}</small>
+              </div>
+            </div>
+          </mat-option>
+        }
+      </mat-autocomplete>
+    </mat-form-field>
+
+    <mat-button-toggle-group class="shrink-0" hideSingleSelectionIndicator
                              [value]="exerciseLayout.layout()"
                              (change)="exerciseLayout.select($event.value)"
                              [attr.aria-label]="'EXERCISE.layout' | translate">

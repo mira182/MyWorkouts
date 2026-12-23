@@ -1,4 +1,4 @@
-import {Component, computed, ElementRef, OnInit, signal, ViewChild} from '@angular/core';
+import {Component, computed, OnInit, signal, ViewChild} from '@angular/core';
 import {Exercise} from "../../model/exercise/exercise";
 import {SnackBarService} from "../../services/snack-bar/snack-bar.service";
 import {TranslateModule} from "@ngx-translate/core";
@@ -82,14 +82,9 @@ export class ExercisesComponent extends Unsubscribe implements OnInit {
   // Set when an exercise is picked from search, so its panel flashes + scrolls into view.
   protected highlightedExerciseId = signal<number | null>(null);
 
-  // Header search collapses to an icon; this drives the inline expand/collapse.
-  protected searchOpen = signal(false);
-
   protected categoryLoading = signal(false);
 
   @ViewChild("exerciseTabs", { static: false }) exerciseTabs: MatTabGroup;
-
-  @ViewChild("searchInput") searchInput: ElementRef<HTMLInputElement>;
 
   constructor(private readonly exerciseService: ExerciseService,
               private readonly snackBarService: SnackBarService,
@@ -127,21 +122,14 @@ export class ExercisesComponent extends Unsubscribe implements OnInit {
     this.searchExerciseFormControl.valueChanges
       .pipe(
         startWith(''),
-        map(state => state ? this.searchExercises(state) : this.exercises.slice()),
+        map(state => state ? this.searchExercises(state) : []),
         takeUntil(this.unSubscribe),
       )
       .subscribe(exercises => this.filteredExercises.set(exercises.slice(0, ExercisesComponent.PAGE_SIZE)));
   }
 
-  protected openSearch(): void {
-    this.searchOpen.set(true);
-    // Focus once the inline field has been revealed.
-    setTimeout(() => this.searchInput?.nativeElement.focus());
-  }
-
-  protected closeSearch(): void {
+  protected clearSearch(): void {
     this.searchExerciseFormControl.setValue('');
-    this.searchOpen.set(false);
   }
 
   // When a search result is picked, jump to that exercise's category tab.
@@ -151,7 +139,7 @@ export class ExercisesComponent extends Unsubscribe implements OnInit {
       this.highlightedExerciseId.set(exercise.id);
       this.loadExercisesByCategory(exercise.category);
     }
-    this.closeSearch();
+    this.clearSearch();
   }
 
   // Scroll to the highlighted exercise within the active tab (the same list is
