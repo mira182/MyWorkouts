@@ -1,4 +1,4 @@
-import {Component, EventEmitter, Input, Output} from '@angular/core';
+import {Component, EventEmitter, Input, Output, signal} from '@angular/core';
 import {Exercise} from "../../model/exercise/exercise";
 import {MatButton} from "@angular/material/button";
 import {TranslateModule} from "@ngx-translate/core";
@@ -36,6 +36,8 @@ export class ExerciseItemComponent {
   public exercise: Exercise;
 
   protected readonly IMAGE_BASE_URL = Urls.IMAGE_BASE_URL;
+
+  protected readonly contentNeeded = signal(false);
 
   @Output()
   public exerciseEdited = new EventEmitter<Exercise>();

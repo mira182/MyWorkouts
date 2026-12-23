@@ -1,4 +1,4 @@
-import {Component} from '@angular/core';
+import {Component, output} from '@angular/core';
 
 import {animate, state, style, transition, trigger} from "@angular/animations";
 import {MatIcon} from "@angular/material/icon";
@@ -36,6 +36,8 @@ import {MatIconButton} from "@angular/material/button";
 })
 export class ExpansionPanelComponent {
 
+  public readonly opened = output<void>();
+
   protected sStatus = 'close';
 
   protected toggleContent: boolean;
@@ -43,5 +45,8 @@ export class ExpansionPanelComponent {
   protected onSwitch(){
     this.toggleContent = !this.toggleContent;
     this.sStatus = this.sStatus === 'close' ? 'open' : 'close';
+    if (this.toggleContent) {
+      this.opened.emit();
+    }
   }
 }
