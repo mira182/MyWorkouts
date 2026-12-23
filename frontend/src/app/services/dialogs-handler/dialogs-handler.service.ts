@@ -1,3 +1,4 @@
+import {WorkoutExercise} from '../../model/workout-exercise/workoutExercise';
 import {Injectable} from '@angular/core';
 import {
   AddWorkoutExerciseDialogComponent
@@ -34,7 +35,7 @@ export class DialogsHandlerService {
 
   constructor(private readonly dialog: MatDialog) { }
 
-  public openAddWorkoutExerciseDialog(data?: any): MatDialogRef<AddWorkoutExerciseDialogComponent> {
+  public openAddWorkoutExerciseDialog(data?: any): MatDialogRef<AddWorkoutExerciseDialogComponent, WorkoutExercise[]> {
     return this.dialog.open(AddWorkoutExerciseDialogComponent, {
       height: 'auto',
       maxHeight: '95dvh',

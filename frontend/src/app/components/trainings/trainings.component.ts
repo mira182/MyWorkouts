@@ -17,7 +17,7 @@ import {MatInput} from "@angular/material/input";
 import {MatDatepicker, MatDatepickerModule, MatDatepickerToggle} from "@angular/material/datepicker";
 import {MatCheckbox} from "@angular/material/checkbox";
 import {MatProgressBar} from "@angular/material/progress-bar";
-import {filter, finalize, switchMap, take} from "rxjs";
+import {concatMap, filter, finalize, from, last, take, tap} from "rxjs";
 import {MatTooltipModule} from "@angular/material/tooltip";
 import {PageHeaderLayoutComponent} from "../layouts/page-header-layout/page-header-layout.component";
 import {WorkoutSetsComponent} from "../workout-sets/workout-sets.component";
@@ -192,18 +192,18 @@ export class TrainingsComponent implements OnInit {
 
     this.dialogsHandler.openAddWorkoutExerciseDialog().afterClosed()
       .pipe(
-        filter(workoutExercise => !!workoutExercise),
-        switchMap(workoutExercise => this.trainingService.addExerciseToTraining(trainingId, {
+        filter(workoutExercises => !!workoutExercises?.length),
+        concatMap(workoutExercises => from(workoutExercises)),
+        concatMap(workoutExercise => this.trainingService.addExerciseToTraining(trainingId, {
           exercise: workoutExercise.exercise,
           trainingSets: workoutExercise.workoutSets,
         })),
-        take(1),
+        tap(training => this.setTrainingExercises(trainingControl, training.trainingExercises)),
+        last(null, undefined),
+        filter(training => !!training),
       )
       .subscribe({
-        next: training => {
-          this.setTrainingExercises(trainingControl, training.trainingExercises);
-          this.snackBar.showSuccessSnackBar('ALERT.successfully-saved');
-        },
+        next: () => this.snackBar.showSuccessSnackBar('ALERT.successfully-saved'),
         error: err => this.snackBar.showErrorSnackBar(err),
       });
   }

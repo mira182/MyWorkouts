@@ -20,7 +20,6 @@ import {MatInput} from "@angular/material/input";
 import {PageHeaderLayoutComponent} from "../../layouts/page-header-layout/page-header-layout.component";
 import {WorkoutSetsComponent} from "../../workout-sets/workout-sets.component";
 import {filter, take} from "rxjs";
-import {map} from "rxjs/operators";
 import {ExerciseService} from "../../../services/rest/exercise/exercise.service";
 import {TrainingPlan} from "../../../model/training/trainingPlan";
 import moment from "moment";
@@ -118,20 +117,16 @@ export class CreateTrainingComponent implements OnInit {
   protected addWorkoutExerciseToTraining() {
     this.dialogsHandler.openAddWorkoutExerciseDialog().afterClosed()
       .pipe(
-        filter(workoutExercise => !!workoutExercise),
-        map(workoutExercise => {
-          const form: FormGroup = this.formBuilder.group({
-            exercise: [workoutExercise.exercise],
-            trainingSets: [workoutExercise.workoutSets]
-          });
-
-          this.trainingExercises.push(form);
-
-          return form;
-        }),
+        filter(workoutExercises => !!workoutExercises?.length),
         take(1),
       )
-      .subscribe(() => this.cdr.markForCheck());
+      .subscribe(workoutExercises => {
+        workoutExercises.forEach(workoutExercise => this.trainingExercises.push(this.formBuilder.group({
+          exercise: [workoutExercise.exercise],
+          trainingSets: [workoutExercise.workoutSets],
+        })));
+        this.cdr.markForCheck();
+      });
   }
 
 }
