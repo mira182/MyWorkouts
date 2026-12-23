@@ -22,6 +22,7 @@ import com.workouts.myworkouts.model.entity.weight.TanitaLastUpdate;
 import com.workouts.myworkouts.repository.weight.TanitaLastUpdateRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
 import java.io.*;
@@ -46,9 +47,10 @@ public class GmailServiceImpl implements GmailService {
 
     private static final List<String> SCOPES = Lists.newArrayList(GmailScopes.GMAIL_READONLY);
 
-    private static final String CREDENTIALS_FILE_PATH = "/tanita/credentials.json";
-
     private static final String QUERY = "from:tanitaeurope@uhp.digital";
+
+    @Value("${google.credentials-path:tokens/credentials.json}")
+    private String credentialsPath;
 
     private final TanitaLastUpdateRepository tanitaLastUpdateRepository;
 
@@ -148,11 +150,14 @@ public class GmailServiceImpl implements GmailService {
      */
     private Credential getCredentials(final NetHttpTransport HTTP_TRANSPORT) throws IOException {
         // Load client secrets.
-        InputStream in = GmailServiceImpl.class.getResourceAsStream(CREDENTIALS_FILE_PATH);
-        if (in == null) {
-            throw new FileNotFoundException("Resource not found: " + CREDENTIALS_FILE_PATH);
+        final File credentialsFile = new File(credentialsPath);
+        if (!credentialsFile.exists()) {
+            throw new FileNotFoundException("Google credentials file not found at " + credentialsFile.getAbsolutePath());
         }
-        GoogleClientSecrets clientSecrets = GoogleClientSecrets.load(JSON_FACTORY, new InputStreamReader(in));
+        final GoogleClientSecrets clientSecrets;
+        try (InputStream in = new FileInputStream(credentialsFile)) {
+            clientSecrets = GoogleClientSecrets.load(JSON_FACTORY, new InputStreamReader(in));
+        }
 
         // Build flow and trigger user authorization request.
         GoogleAuthorizationCodeFlow flow = new GoogleAuthorizationCodeFlow.Builder(
