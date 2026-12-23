@@ -67,8 +67,6 @@
   },
   "ALERT": {
     "successfully-saved": "Successfuly saved.",
-    "update-weight-report-failed": "Updating of weight report failed",
-    "update-weight-report-successful": "Successfully updated.",
     "successfully-updated": "Successfully updated.",
     "update-failed": "Update failed.",
     "no-weight-data": "No data in weight report!",
@@ -178,9 +176,8 @@
   },
   "WEIGHT": {
     "weight": "Weight",
-    "update": "Update",
+    "sync": "Sync",
     "loading": "Loading...",
-    "report": "Show report",
     "chart-weight": "Weight",
     "chart-mass": "Fat & muscle mass",
     "chart-ratio": "Fat & muscle ratio",
