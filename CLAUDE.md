@@ -31,3 +31,4 @@ The frontend uses **Tailwind CSS** (`frontend/tailwind.config.js`, `@tailwind` d
 
 - Frontend build: `cd frontend && npm run build`. Dev server: `npm start` (`ng serve`).
 - Backend compile (needs JDK 21): `./mvnw -q -DskipTests -Pdev compile`.
+- Backend unit tests (needs JDK 21, no database): `./mvnw -q -Pdev test`.

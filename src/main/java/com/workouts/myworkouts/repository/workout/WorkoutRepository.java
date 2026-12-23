@@ -3,6 +3,7 @@ package com.workouts.myworkouts.repository.workout;
 import com.workouts.myworkouts.model.entity.workout.Workout;
 import lombok.NonNull;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 
 import java.math.BigDecimal;
@@ -21,6 +22,14 @@ public interface WorkoutRepository extends JpaRepository<Workout, Long> {
     Optional<Workout> findByDate(LocalDate date);
 
     Optional<Workout> findFirstByDateLessThanOrderByDateDesc(LocalDate date);
+
+    @Modifying(flushAutomatically = true)
+    @Query("""
+            DELETE FROM Workout w
+            WHERE w.id = :workoutId
+            AND NOT EXISTS (SELECT we.id FROM WorkoutExercise we WHERE we.workout.id = w.id)
+            """)
+    void deleteIfEmpty(long workoutId);
 
     long countAllByDateBetween(LocalDate startDate, LocalDate endDate);
 

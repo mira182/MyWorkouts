@@ -3,6 +3,7 @@ package com.workouts.myworkouts.service.picture;
 import com.workouts.myworkouts.exceptions.PictureNotFoundException;
 import com.workouts.myworkouts.exceptions.PictureStoringException;
 import com.workouts.myworkouts.model.dto.picture.PictureDto;
+import com.workouts.myworkouts.model.entity.exercise.Exercise;
 import com.workouts.myworkouts.model.entity.picture.ExercisePicture;
 import com.workouts.myworkouts.model.mapper.PictureMapper;
 import com.workouts.myworkouts.repository.exercise.PictureRepository;
@@ -25,13 +26,20 @@ public class PictureServiceImpl implements PictureService {
 
     @Override
     @Transactional
-    public ExercisePicture createOrUpdatePicture(PictureDto pictureDto) {
-        ExercisePicture foundOrNewExercisePicture = pictureRepository.findByNameStartingWithIgnoreCaseAndTypeEquals(pictureDto.getName().substring(0, pictureDto.getName().indexOf('.')), pictureDto.getType()).orElseGet(
-                () -> pictureRepository.save(pictureMapper.dtoToEntity(pictureDto)));
-        foundOrNewExercisePicture.setName(pictureDto.getName());
-        foundOrNewExercisePicture.setRelativePath(pictureDto.getRelativePath());
+    public ExercisePicture createOrUpdatePicture(Exercise exercise, PictureDto pictureDto) {
+        final ExercisePicture picture = exercise.getPictures().stream()
+                .filter(existing -> existing.getType() == pictureDto.getType())
+                .findFirst()
+                .orElseGet(() -> {
+                    final ExercisePicture created = pictureMapper.dtoToEntity(pictureDto);
+                    exercise.addPicture(created);
+                    return created;
+                });
+        picture.setName(pictureDto.getName());
+        picture.setRelativePath(pictureDto.getRelativePath());
+        exercise.getPictures().removeIf(existing -> existing != picture && existing.getType() == picture.getType());
 
-        return foundOrNewExercisePicture;
+        return pictureRepository.save(picture);
     }
 
     @Override
