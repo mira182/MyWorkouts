@@ -3,6 +3,12 @@
     {{ 'BUTTON.add-workout' | translate }}
   </div>
   <div headerActions>
+    @if (stepIndex() === 0) {
+      <button mat-icon-button matTooltip="{{ 'EXERCISE.search' | translate }}"
+              [attr.aria-label]="'EXERCISE.search' | translate" (click)="toggleSearch()">
+        <mat-icon>{{ searching() ? 'list' : 'search' }}</mat-icon>
+      </button>
+    }
     <button mat-icon-button matTooltip="{{ 'BUTTON.close' | translate }}" (click)="dialogRef.close(null)">
       <mat-icon>close</mat-icon>
     </button>
@@ -19,42 +25,32 @@
     <!-- STEP 1 -->
     <mat-step>
       <ng-template matStepLabel>{{ 'WORKOUTS.select-category' | translate }}</ng-template>
-      <mat-action-list>
-        @for (exerciseCategory of exerciseCategories(); track exerciseCategory) {
-          <button mat-list-item matStepperNext
-            (click)="selectCategory(exerciseCategory)">
-            {{ exerciseCategory }}
-          </button>
-        }
-      </mat-action-list>
+      @if (searching()) {
+        <app-exercise-list [exercises]="allExercises()" (picked)="selectFoundExercise($event)"></app-exercise-list>
+      } @else {
+        <mat-action-list>
+          @for (exerciseCategory of exerciseCategories(); track exerciseCategory) {
+            <button mat-list-item matStepperNext
+              (click)="selectCategory(exerciseCategory)">
+              {{ exerciseCategory }}
+            </button>
+          }
+        </mat-action-list>
+      }
     </mat-step>
 
     <!-- STEP 2 -->
     <mat-step>
       <ng-template matStepLabel>{{ 'WORKOUTS.select-exercise' | translate }}</ng-template>
-      <mat-action-list>
-        @if (loadingExercises()) {
-          <div class="flex justify-center py-8">
-            <mat-spinner [diameter]="40"></mat-spinner>
-          </div>
-        } @else if (exercisesByCategory().length > 0) {
-          <div>
-            @for (exercise of exercisesByCategory(); track exercise) {
-              <button mat-list-item (click)="selectExercise(exercise)"
-                appLongPress (longPress)="showExerciseImage(exercise)"
-                >
-                <div class="flex flex-row items-center gap-x-2">
-                  <img ngSrc="{{ IMAGE_BASE_URL + imageUtilsService.getExerciseIconPath(exercise) }}"
-                       width="32" height="32" class="rounded" alt="">
-                  <span class="text-wrap">{{ exercise.name }}</span>
-                </div>
-              </button>
-            }
-          </div>
-        } @else {
-          <div class="text-center opacity-70 py-6">{{ 'TEXTS.no-exercises-category' | translate }}</div>
-        }
-      </mat-action-list>
+      @if (loadingExercises()) {
+        <div class="flex justify-center py-8">
+          <mat-spinner [diameter]="40"></mat-spinner>
+        </div>
+      } @else if (exercisesByCategory().length > 0) {
+        <app-exercise-list [exercises]="exercisesByCategory()" (picked)="selectExercise($event)"></app-exercise-list>
+      } @else {
+        <div class="text-center opacity-70 py-6">{{ 'TEXTS.no-exercises-category' | translate }}</div>
+      }
     </mat-step>
 
     <!-- STEP 3 -->

@@ -1,86 +1,59 @@
-import {Component, OnInit, signal} from '@angular/core';
-import {Exercise} from "../../../model/exercise/exercise";
-import {ExerciseService} from "../../../services/rest/exercise/exercise.service";
-import {MatDialog, MatDialogModule, MatDialogRef} from "@angular/material/dialog";
-import {ExerciseHelperService} from "../../../services/exercise-helper/exercise-helper.service";
-import {ExerciseImageDialogComponent} from "../exercise-image-dialog/exercise-image-dialog.component";
-import {LongPressDirective} from "../../../directives/long-press.directive";
-import {Urls} from "../../../model/urls";
-import {MatStepperModule} from "@angular/material/stepper";
-
-import {TranslateModule} from "@ngx-translate/core";
-import {ReactiveFormsModule} from "@angular/forms";
-import {MatActionList, MatListItem} from "@angular/material/list";
-import {take} from "rxjs";
-import {MatButton} from "@angular/material/button";
+import {Component, inject, OnInit, signal} from '@angular/core';
+import {MatButton} from '@angular/material/button';
+import {MatDialogModule, MatDialogRef} from '@angular/material/dialog';
+import {MatIcon} from '@angular/material/icon';
+import {MatActionList, MatListItem, MatListItemIcon} from '@angular/material/list';
+import {MatStepperModule} from '@angular/material/stepper';
+import {TranslateModule} from '@ngx-translate/core';
+import {Observable, take} from 'rxjs';
+import {Exercise} from '../../../model/exercise/exercise';
+import {ExerciseService} from '../../../services/rest/exercise/exercise.service';
+import {ExerciseListComponent} from '../../exercise-list/exercise-list.component';
 
 @Component({
-    selector: 'app-select-exercise-dialog',
-    templateUrl: './select-exercise-dialog.component.html',
-    styleUrl: './select-exercise-dialog.component.scss',
-    imports: [
+  selector: 'app-select-exercise-dialog',
+  templateUrl: './select-exercise-dialog.component.html',
+  styleUrl: './select-exercise-dialog.component.scss',
+  imports: [
     MatDialogModule,
     MatStepperModule,
     TranslateModule,
-    ReactiveFormsModule,
     MatActionList,
-    MatListItem,
     MatButton,
-    LongPressDirective
-]
+    MatIcon,
+    MatListItem,
+    MatListItemIcon,
+    ExerciseListComponent,
+  ]
 })
 export class SelectExerciseDialogComponent implements OnInit {
 
-  exercises: Exercise[] = [];
+  private readonly exerciseService = inject(ExerciseService);
+  private readonly dialogRef = inject(MatDialogRef<SelectExerciseDialogComponent, Exercise>);
 
-  protected exerciseCategories = signal<string[]>([]);
-
-  exercisesBySelectedCategory = signal<Exercise[]>([]);
-
-  readonly IMAGE_BASE_URL = Urls.IMAGE_BASE_URL;
-
-  private suppressNextClick = false;
-
-  constructor(private readonly exerciseService: ExerciseService,
-              protected readonly exerciseHelper: ExerciseHelperService,
-              private readonly dialog: MatDialog,
-              private readonly dialogRef: MatDialogRef<SelectExerciseDialogComponent>) {
-  }
+  protected readonly exerciseCategories = signal<string[]>([]);
+  protected readonly exercisesBySelectedCategory = signal<Exercise[]>([]);
 
   public ngOnInit(): void {
     this.exerciseService.getAllCategories()
-      .subscribe(categories => {
-        this.exerciseCategories.set(categories);
-      })
+      .subscribe(categories => this.exerciseCategories.set(categories));
   }
 
-  protected setSelectedExercise(exercise: Exercise) {
-    if (this.suppressNextClick) {
-      this.suppressNextClick = false;
-      return;
-    }
+  protected setSelectedExercise(exercise: Exercise): void {
     this.dialogRef.close(exercise);
   }
 
-  protected showExerciseImage(exercise: Exercise): void {
-    this.suppressNextClick = true;
-    setTimeout(() => this.suppressNextClick = false, 400);
-
-    this.dialog.open(ExerciseImageDialogComponent, {
-      width: '420px',
-      maxWidth: '92vw',
-      hasBackdrop: true,
-      data: exercise,
-    });
+  protected selectAll(): void {
+    this.show(this.exerciseService.getAllExercises());
   }
 
   protected selectCategory(category: string): void {
-    this.exerciseService.getAllExercisesByCategory(category)
-      .pipe(
-        take(1)
-      )
-      .subscribe(exercises => {
-        this.exercisesBySelectedCategory.set(exercises);
-      });
+    this.show(this.exerciseService.getAllExercisesByCategory(category));
+  }
+
+  private show(exercises$: Observable<Exercise[]>): void {
+    exercises$
+      .pipe(take(1))
+      .subscribe(exercises => this.exercisesBySelectedCategory.set(exercises));
   }
 }

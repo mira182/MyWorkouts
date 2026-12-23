@@ -16,6 +16,10 @@ public interface ChartService {
 
     Map<String, List<WorkoutExerciseDto>> groupWorkoutExercisesByNameBetweenDates(@NonNull LocalDate startDate, @NonNull LocalDate endDate);
 
+    Map<String, List<WorkoutExerciseDto>> groupWorkoutExercisesByTargetMuscleBetweenDates(@NonNull LocalDate startDate, @NonNull LocalDate endDate);
+
+    Map<String, List<WorkoutExerciseDto>> groupWorkoutExercisesBySecondaryMuscleBetweenDates(@NonNull LocalDate startDate, @NonNull LocalDate endDate);
+
     long countWorkoutsBetweenDates(@NonNull LocalDate startDate, @NonNull LocalDate endDate);
 
     BigDecimal workoutsVolumeBetweenDates(@NonNull LocalDate startDate, @NonNull LocalDate endDate);

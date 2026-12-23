@@ -21,7 +21,7 @@ services:
 
   # FRONTEND — pulled from GHCR; the only service published to the host / reverse proxy.
   myworkouts-frontend:
-    image: ghcr.io/mira182/myworkouts-frontend:latest
+    image: ghcr.io/mira182/myworkouts-frontend:${APP_TAG:-latest}
     container_name: myworkouts-frontend
     depends_on:
       - myworkouts-backend
@@ -37,7 +37,7 @@ services:
 
   # BACKEND — pulled from GHCR; not published, reached only via the frontend proxy.
   myworkouts-backend:
-    image: ghcr.io/mira182/myworkouts-backend:latest
+    image: ghcr.io/mira182/myworkouts-backend:${APP_TAG:-latest}
     container_name: myworkouts-backend
     depends_on:
       myworkouts-postgres:
@@ -54,6 +54,7 @@ services:
       - "/volume2/Apps/MyWorkouts/img:/usr/app/img"
       - "/volume2/Apps/MyWorkouts/export:/usr/app/export"
       - "/volume2/Apps/MyWorkouts/tokens:/usr/app/tokens"
+      - "/volume2/Apps/MyWorkouts/catalog-media:/usr/app/catalog-media"
     networks:
       - myworkouts-backend
       - myworkouts-frontend

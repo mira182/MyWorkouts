@@ -1,0 +1,34 @@
+<mat-form-field appearance="outline" subscriptSizing="dynamic" class="w-full pt-2">
+  <mat-label>{{ 'EXERCISE.search' | translate }}</mat-label>
+  <mat-icon matIconPrefix>search</mat-icon>
+  <input matInput [formControl]="searchControl">
+</mat-form-field>
+
+<mat-action-list>
+  @for (exercise of visible(); track exercise.id) {
+    <button mat-list-item (click)="pick(exercise)" appLongPress (longPress)="preview(exercise)">
+      <div class="flex flex-row items-center gap-x-2">
+        @if (iconUrl(exercise); as url) {
+          <img [src]="url" loading="lazy" width="32" height="32" class="rounded" alt="">
+        } @else if (exercise.catalogId; as catalogId) {
+          @defer (on viewport) {
+            <app-catalog-media class="w-8 shrink-0" [catalogId]="catalogId"></app-catalog-media>
+          } @placeholder {
+            <div class="w-8 h-8 shrink-0"></div>
+          }
+        } @else {
+          <mat-icon class="!w-8 !h-8 !text-[32px] shrink-0 opacity-40">fitness_center</mat-icon>
+        }
+        <span class="text-wrap">{{ exercise.name }}</span>
+      </div>
+    </button>
+  } @empty {
+    <div class="text-center opacity-70 py-6">{{ 'EXERCISE.none-found' | translate }}</div>
+  }
+</mat-action-list>
+
+@if (visible().length < matches().length) {
+  <div class="flex justify-center pb-2">
+    <button mat-button (click)="showMore()">{{ 'CATALOG.show-more' | translate }}</button>
+  </div>
+}

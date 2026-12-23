@@ -245,7 +245,10 @@ export class WorkoutsComponent extends Unsubscribe implements OnInit {
         take(1),
       )
       .subscribe({
-        next: () => this.snackBarService.showSuccessSnackBar('ALERT.deleted-successfully'),
+        next: () => {
+          this.workout.update(workout => workout?.id === workoutId ? undefined : workout);
+          this.snackBarService.showSuccessSnackBar('ALERT.deleted-successfully');
+        },
         error: err => this.snackBarService.showErrorSnackBar(err),
       });
   }

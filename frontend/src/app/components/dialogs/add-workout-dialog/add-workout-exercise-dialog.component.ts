@@ -1,20 +1,13 @@
 import {Component, computed, OnInit, signal, ViewChild} from '@angular/core';
 import {Exercise} from "../../../model/exercise/exercise";
 import {MatStepper, MatStepperModule} from "@angular/material/stepper";
-import {MatDialog, MatDialogModule, MatDialogRef} from '@angular/material/dialog';
-import {
-  ExerciseImageDialogComponent
-} from "../exercise-image-dialog/exercise-image-dialog.component";
-import {LongPressDirective} from "../../../directives/long-press.directive";
+import {MatDialogModule, MatDialogRef} from '@angular/material/dialog';
 import {WorkoutExercise} from "../../../model/workout-exercise/workoutExercise";
 import {SnackBarService} from "../../../services/snack-bar/snack-bar.service";
 import {TranslateModule} from "@ngx-translate/core";
-import {Urls} from "../../../model/urls";
 import {MatIcon} from "@angular/material/icon";
 import {MatButton, MatIconButton} from "@angular/material/button";
 import {MatActionList, MatListItem} from "@angular/material/list";
-import { NgOptimizedImage } from "@angular/common";
-import {ImageUtilsService} from "../../../services/image/image.utils.service";
 import {WeightRepsExerciseComponent} from "../../exercise-types/weight-reps-exercise/weight-reps-exercise.component";
 import {RepsExerciseComponent} from "../../exercise-types/reps-exercise/reps-exercise.component";
 import {TimeExerciseComponent} from "../../exercise-types/time-exercise/time-exercise.component";
@@ -22,6 +15,7 @@ import {MatTooltip} from "@angular/material/tooltip";
 import {finalize, take} from "rxjs";
 import {MatProgressSpinner} from "@angular/material/progress-spinner";
 import {PageHeaderLayoutComponent} from "../../layouts/page-header-layout/page-header-layout.component";
+import {ExerciseListComponent} from "../../exercise-list/exercise-list.component";
 import {ExerciseService} from "../../../services/rest/exercise/exercise.service";
 import {WorkoutSet} from "../../../model/exercise/workoutSet";
 
@@ -43,9 +37,8 @@ import {WorkoutSet} from "../../../model/exercise/workoutSet";
     TimeExerciseComponent,
     MatTooltip,
     PageHeaderLayoutComponent,
-    NgOptimizedImage,
     MatProgressSpinner,
-    LongPressDirective
+    ExerciseListComponent
 ]
 })
 export class AddWorkoutExerciseDialogComponent implements OnInit {
@@ -56,7 +49,9 @@ export class AddWorkoutExerciseDialogComponent implements OnInit {
 
   protected loadingExercises = signal(false);
 
-  protected readonly IMAGE_BASE_URL = Urls.IMAGE_BASE_URL;
+  protected allExercises = signal<Exercise[]>([]);
+
+  protected searching = signal(false);
 
   protected readonly LAST_STEP = 2;
 
@@ -73,12 +68,8 @@ export class AddWorkoutExerciseDialogComponent implements OnInit {
 
   @ViewChild(MatStepper) private stepper: MatStepper;
 
-  private suppressNextClick = false;
-
   constructor(protected readonly dialogRef: MatDialogRef<AddWorkoutExerciseDialogComponent>,
               protected readonly exerciseService: ExerciseService,
-              protected readonly imageUtilsService: ImageUtilsService,
-              private readonly dialog: MatDialog,
               private readonly snackBarService: SnackBarService) {
   }
 
@@ -91,24 +82,26 @@ export class AddWorkoutExerciseDialogComponent implements OnInit {
   }
 
   protected selectExercise(exercise: Exercise) {
-    if (this.suppressNextClick) {
-      this.suppressNextClick = false;
-      return;
-    }
     this.selectedExercise.set(exercise);
     this.stepper.next();
   }
 
-  protected showExerciseImage(exercise: Exercise): void {
-    this.suppressNextClick = true;
-    setTimeout(() => this.suppressNextClick = false, 400);
+  protected selectFoundExercise(exercise: Exercise): void {
+    this.selectCategory(exercise.category);
+    this.stepper.next();
+    this.selectExercise(exercise);
+  }
 
-    this.dialog.open(ExerciseImageDialogComponent, {
-      width: '420px',
-      maxWidth: '92vw',
-      hasBackdrop: true,
-      data: exercise,
-    });
+  protected toggleSearch(): void {
+    this.searching.update(searching => !searching);
+    if (this.searching() && this.allExercises().length === 0) {
+      this.exerciseService.getAllExercises()
+        .pipe(take(1))
+        .subscribe({
+          next: exercises => this.allExercises.set(exercises),
+          error: err => this.snackBarService.showErrorSnackBar(err),
+        });
+    }
   }
 
   protected setsUpdated(workoutSets: WorkoutSet[]) {
@@ -151,6 +144,7 @@ export class AddWorkoutExerciseDialogComponent implements OnInit {
     this.selectedExercise.set(undefined);
     this.workoutSets = undefined;
     this.exercisesByCategory.set([]);
+    this.searching.set(false);
     this.stepper.reset();
     this.stepIndex.set(0);
   }

@@ -5,12 +5,14 @@ import com.workouts.myworkouts.model.dto.exercise.ExerciseDto;
 import com.workouts.myworkouts.model.dto.exercise.ExerciseRecordDto;
 import com.workouts.myworkouts.model.dto.exercise.ExerciseStatsDto;
 import com.workouts.myworkouts.model.dto.exercise.PersonalRecordsDto;
+import com.workouts.myworkouts.model.dto.workout.projections.ExerciseLastUsedDto;
 import com.workouts.myworkouts.model.dto.workout.projections.ExerciseRecordRowDto;
 import com.workouts.myworkouts.model.dto.workout.projections.WorkoutExerciseDateDto;
 import com.workouts.myworkouts.model.entity.exercise.Exercise;
 import com.workouts.myworkouts.model.entity.picture.ExercisePicture;
 import com.workouts.myworkouts.model.entity.workout.WorkoutSet;
 import com.workouts.myworkouts.model.enums.ExerciseCategory;
+import com.workouts.myworkouts.model.enums.Muscle;
 import com.workouts.myworkouts.model.enums.PictureType;
 import com.workouts.myworkouts.model.mapper.ExerciseMapper;
 import com.workouts.myworkouts.model.mapper.WorkoutSetMapper;
@@ -26,9 +28,11 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.time.LocalDate;
+import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.stream.Collectors;
 
 @Slf4j
@@ -49,11 +53,15 @@ public class ExerciseServiceImpl implements ExerciseService {
     private final WorkoutSetMapper workoutSetMapper;
 
     @Override
-    @Transactional
+    @Transactional(readOnly = true)
     public List<ExerciseDto> getAllExercises() {
+        final Map<Long, LocalDate> lastUsedDates = workoutExerciseRepository.findLastUsedDates().stream()
+                .collect(Collectors.toMap(ExerciseLastUsedDto::exerciseId, ExerciseLastUsedDto::lastUsed));
+
         return exerciseRepository.findAll().stream()
                 .map(exerciseMapper::entityToDto)
-                .collect(Collectors.toList());
+                .peek(exercise -> exercise.setLastUsed(lastUsedDates.get(exercise.getId())))
+                .toList();
     }
 
     @Override
@@ -79,7 +87,11 @@ public class ExerciseServiceImpl implements ExerciseService {
             return exerciseRepository.findById(exerciseDto.getId()).orElseThrow(() -> new ExerciseNotFoundException(exerciseDto.getId()));
         } else {
             return exerciseRepository.findExerciseByName(exerciseDto.getName())
-                    .orElseGet(() -> exerciseRepository.save(exerciseMapper.dtoToEntity(exerciseDto)));
+                    .orElseGet(() -> {
+                        final Exercise exercise = exerciseMapper.dtoToEntity(exerciseDto);
+                        setSecondaryMuscles(exercise, exerciseDto.getSecondaryMuscles());
+                        return exerciseRepository.save(exercise);
+                    });
         }
     }
 
@@ -92,6 +104,8 @@ public class ExerciseServiceImpl implements ExerciseService {
         if (exerciseDto.getName() != null) exercise.setName(exerciseDto.getName());
         if (exerciseDto.getCategory() != null) exercise.setCategory(exerciseDto.getCategory());
         if (exerciseDto.getType() != null) exercise.setType(exerciseDto.getType());
+        if (exerciseDto.getTargetMuscle() != null) exercise.setTargetMuscle(exerciseDto.getTargetMuscle());
+        if (exerciseDto.getSecondaryMuscles() != null) setSecondaryMuscles(exercise, exerciseDto.getSecondaryMuscles());
 
         addImagesToExercise(exerciseDto.getName(), exercise, file);
 
@@ -154,6 +168,15 @@ public class ExerciseServiceImpl implements ExerciseService {
                 .map(ExerciseServiceImpl::aggregateRecords)
                 .sorted(Comparator.comparing(ExerciseRecordDto::exerciseName, String.CASE_INSENSITIVE_ORDER))
                 .toList();
+    }
+
+    private static void setSecondaryMuscles(Exercise exercise, List<Muscle> secondaryMuscles) {
+        exercise.setSecondaryMuscles(secondaryMuscles == null
+                ? new ArrayList<>()
+                : secondaryMuscles.stream()
+                        .filter(muscle -> muscle != null && muscle != exercise.getTargetMuscle())
+                        .distinct()
+                        .collect(Collectors.toCollection(ArrayList::new)));
     }
 
     private static ExerciseRecordDto aggregateRecords(List<ExerciseRecordRowDto> rows) {

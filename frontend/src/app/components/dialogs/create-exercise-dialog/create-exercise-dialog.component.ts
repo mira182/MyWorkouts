@@ -5,6 +5,7 @@ import {TranslateModule} from "@ngx-translate/core";
 
 import {MatFormFieldModule} from "@angular/material/form-field";
 import {MatSelectModule} from "@angular/material/select";
+import {MuscleFieldsComponent} from "../../muscle-fields/muscle-fields.component";
 import {ImagePreviewComponent} from "../../image-preview/image-preview.component";
 import {MatButton, MatIconButton} from "@angular/material/button";
 import {MatInput} from "@angular/material/input";
@@ -24,6 +25,7 @@ import {ExerciseService} from "../../../services/rest/exercise/exercise.service"
     MatSelectModule,
     ReactiveFormsModule,
     ImagePreviewComponent,
+    MuscleFieldsComponent,
     MatIconButton,
     MatButton,
     MatInput,
@@ -66,6 +68,8 @@ export class CreateExerciseDialogComponent implements OnInit {
       name: ['', Validators.required],
       type: ['', Validators.required],
       category: ['', Validators.required],
+      targetMuscle: [null],
+      secondaryMuscles: [[]],
     });
   }
 

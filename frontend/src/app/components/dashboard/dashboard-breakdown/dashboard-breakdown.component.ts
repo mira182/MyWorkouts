@@ -1,6 +1,6 @@
 import {Component, OnInit, signal, ViewEncapsulation} from '@angular/core';
 import {FormControl, ReactiveFormsModule} from "@angular/forms";
-import {TranslateModule} from "@ngx-translate/core";
+import {TranslateModule, TranslateService} from "@ngx-translate/core";
 import {Interval} from "../../../model/time/interval";
 
 import {MatSelectModule} from "@angular/material/select";
@@ -49,7 +49,8 @@ export class DashboardBreakdownComponent implements OnInit {
 
   constructor(private readonly chartsService: ChartsService,
               private readonly chartJsDashboardService: ChartJsDashboardService,
-              private readonly spinnerService: NgxSpinnerService) {
+              private readonly spinnerService: NgxSpinnerService,
+              private readonly translateService: TranslateService) {
   }
 
   ngOnInit(): void {
@@ -97,9 +98,14 @@ export class DashboardBreakdownComponent implements OnInit {
         }
 
         this.chart = createChartConfig(
-          data.data.map(point => point.key),
+          data.data.map(point => this.labelOf(point.key)),
           data.data.map(point => point.value)
         );
       });
+  }
+
+  private labelOf(key: string): string {
+    const groupedByMuscle = ['TARGET_MUSCLE', 'SECONDARY_MUSCLE'].includes(this.selectedBreakdownValue.value.group);
+    return groupedByMuscle ? this.translateService.instant('MUSCLE.' + key) : key;
   }
 }

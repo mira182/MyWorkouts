@@ -20,14 +20,9 @@
             <mat-checkbox [formControl]="block.include" class="shrink-0"></mat-checkbox>
           </div>
           <div class="text-sm opacity-70">{{ formatSets(block.sets) }}</div>
-          <mat-form-field appearance="outline" subscriptSizing="dynamic" class="w-full">
-            <mat-label>{{ 'FIT.select-exercise' | translate }}</mat-label>
-            <mat-select [formControl]="block.exerciseId">
-              @for (exercise of exercises(); track exercise.id) {
-                <mat-option [value]="exercise.id">{{ exercise.name }}</mat-option>
-              }
-            </mat-select>
-          </mat-form-field>
+          <button mat-stroked-button class="w-full" (click)="chooseExercise(block)">
+            {{ nameOf(block.exerciseId.value) ?? ('FIT.select-exercise' | translate) }}
+          </button>
         </div>
       }
     </div>

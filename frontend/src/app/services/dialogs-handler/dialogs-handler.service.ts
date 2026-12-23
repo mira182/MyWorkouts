@@ -1,3 +1,4 @@
+import {WorkoutExercise} from '../../model/workout-exercise/workoutExercise';
 import {Injectable} from '@angular/core';
 import {
   AddWorkoutExerciseDialogComponent
@@ -12,6 +13,9 @@ import {CreateTrainingComponent} from "../../components/dialogs/create-training/
 import {
   CreateExerciseDialogComponent
 } from "../../components/dialogs/create-exercise-dialog/create-exercise-dialog.component";
+import {
+  ExerciseCatalogDialogComponent
+} from "../../components/dialogs/exercise-catalog-dialog/exercise-catalog-dialog.component";
 import {Exercise} from "../../model/exercise/exercise";
 import {
   SelectExerciseDialogComponent
@@ -31,7 +35,7 @@ export class DialogsHandlerService {
 
   constructor(private readonly dialog: MatDialog) { }
 
-  public openAddWorkoutExerciseDialog(data?: any): MatDialogRef<AddWorkoutExerciseDialogComponent> {
+  public openAddWorkoutExerciseDialog(data?: any): MatDialogRef<AddWorkoutExerciseDialogComponent, WorkoutExercise[]> {
     return this.dialog.open(AddWorkoutExerciseDialogComponent, {
       height: 'auto',
       maxHeight: '95dvh',
@@ -54,6 +58,16 @@ export class DialogsHandlerService {
     return this.dialog.open(CreateExerciseDialogComponent, {
       height: 'auto',
       width: '400px',
+      hasBackdrop: true,
+      disableClose: true,
+    });
+  }
+
+  public openExerciseCatalogDialog(): MatDialogRef<ExerciseCatalogDialogComponent, Exercise> {
+    return this.dialog.open(ExerciseCatalogDialogComponent, {
+      width: '640px',
+      maxWidth: '95vw',
+      height: '90dvh',
       hasBackdrop: true,
       disableClose: true,
     });

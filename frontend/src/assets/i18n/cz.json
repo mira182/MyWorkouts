@@ -204,10 +204,17 @@
     "type": "Typ",
     "category": "Kategorie",
     "search": "Hledat cvik",
+    "none-found": "Žádný cvik nenalezen.",
+    "layout": "Zobrazení cviků",
+    "layout-grid": "Dlaždice",
+    "layout-list": "Seznam",
     "last-time": "Naposledy",
     "pr-weight-tooltip": "Nejtěžší série",
     "pr-1rm-tooltip": "Odhadované 1RM (Epley)",
-    "pr-reps-tooltip": "Nejvíce opakování v sérii"
+    "pr-reps-tooltip": "Nejvíce opakování v sérii",
+    "target-muscle": "Hlavní sval",
+    "secondary-muscles": "Vedlejší svaly",
+    "instructions": "Postup"
   },
   "LABELS": {
     "date-picker": "Vyberte datum",
@@ -252,11 +259,47 @@
       "WORKOUTS_NUMBER": "Počet cviků",
       "WORKOUT_VOLUME": "Váha na cviky",
       "EXERCISE_CATEGORY": "KATEGORIE",
-      "EXERCISE_NAME": "CVIK"
+      "EXERCISE_NAME": "CVIK",
+      "TARGET_MUSCLE": "HLAVNÍ SVAL",
+      "SECONDARY_MUSCLE": "VEDLEJŠÍ SVAL"
     }
   },
   "TOTALS": {
     "WORKOUTS_COUNT": "Počet cviků",
     "WORKOUTS_VOLUME": "Objem za cviky"
+  },
+  "MUSCLE": {
+    "CHEST": "Prsa",
+    "SERRATUS": "Pilovitý sval",
+    "SHOULDERS": "Ramena",
+    "TRAPS": "Trapézy",
+    "UPPER_BACK": "Horní záda",
+    "LATS": "Široký sval zádový",
+    "LOWER_BACK": "Spodní záda",
+    "BICEPS": "Biceps",
+    "TRICEPS": "Triceps",
+    "FOREARMS": "Předloktí",
+    "ABS": "Břicho",
+    "OBLIQUES": "Šikmé břišní svaly",
+    "HIP_FLEXORS": "Ohybače kyčle",
+    "GLUTES": "Hýždě",
+    "QUADS": "Kvadricepsy",
+    "HAMSTRINGS": "Hamstringy",
+    "ADDUCTORS": "Adduktory",
+    "ABDUCTORS": "Abduktory",
+    "CALVES": "Lýtka",
+    "NECK": "Krk",
+    "CARDIO": "Kardio"
+  },
+  "CATALOG": {
+    "title": "Katalog cviků",
+    "muscle": "Hlavní sval",
+    "equipment": "Vybavení",
+    "any": "Vše",
+    "include-secondary": "I tam, kde je vedlejším svalem",
+    "count": "Počet cviků: {{count}}",
+    "add": "Přidat do mých cviků",
+    "added": "V mých cvicích",
+    "show-more": "Zobrazit další"
   }
 }

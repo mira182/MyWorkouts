@@ -9,6 +9,7 @@
 # Maven build output (the image rebuilds it inside the container)
 target/
 logs/
+catalog-media/
 
 # Frontend is built by its own image (frontend/Dockerfile) — not needed here
 frontend/

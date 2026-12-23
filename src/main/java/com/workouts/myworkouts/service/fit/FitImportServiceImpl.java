@@ -29,6 +29,7 @@ import java.io.InputStream;
 import java.time.LocalDate;
 import java.time.ZoneId;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.Date;
 import java.util.List;
 import java.util.Map;
@@ -82,7 +83,9 @@ public class FitImportServiceImpl implements FitImportService {
         final Map<String, Long> savedMappings = mappingRepository.findAll().stream()
                 .collect(Collectors.toMap(GarminExerciseMapping::getGarminName, mapping -> mapping.getExercise().getId()));
 
-        final List<Exercise> knownExercises = exerciseRepository.findAll();
+        final List<Exercise> knownExercises = exerciseRepository.findAll().stream()
+                .sorted(Comparator.comparing(Exercise::getId))
+                .toList();
         final List<FitExerciseDto> exercises = blocks.stream()
                 .map(block -> new FitExerciseDto(
                         block.name,

@@ -4,6 +4,7 @@ import {AppDatePipe} from "../../pipes/app-date.pipe";
 import {WorkoutExercise} from "../../model/workout-exercise/workoutExercise";
 import {ExerciseStats} from "../../model/exercise/exercise-stats";
 import {WorkoutSet} from "../../model/exercise/workoutSet";
+import {ExerciseType} from "../../model/exercise/exerciseType";
 import {ExerciseService} from "../../services/rest/exercise/exercise.service";
 
 import {FormBuilder, FormControl, FormGroup, FormsModule, ReactiveFormsModule, Validators} from "@angular/forms";
@@ -92,6 +93,9 @@ export class WorkoutExerciseComponent implements OnInit {
   }
 
   protected formatSet(set: WorkoutSet): string {
+    if (this.workoutExercise.exercise.type === ExerciseType.TIME && set.duration > 0) {
+      return this.formatDuration(set.duration);
+    }
     if (set.weight > 0) {
       return `${set.weight}×${set.reps}`;
     }
@@ -99,10 +103,17 @@ export class WorkoutExerciseComponent implements OnInit {
       return `${set.reps} reps`;
     }
     if (set.duration > 0) {
-      return `${set.duration}s`;
+      return this.formatDuration(set.duration);
     }
     return '–';
   }
+
+  private formatDuration(duration: number): string {
+    const minutes = Math.floor(duration / 60);
+    const seconds = duration % 60;
+    return [minutes ? `${minutes}m` : '', seconds ? `${seconds}s` : ''].filter(Boolean).join(' ');
+  }
+
   protected get date(): FormControl {
     return this.form.get('date') as FormControl;
   }
@@ -124,7 +135,12 @@ export class WorkoutExerciseComponent implements OnInit {
   protected updateWorkoutExercise() {
     this.spinner.show();
 
-    this.workoutExerciseService.updateWorkoutExercise(this.form.value)
+    const {workoutSets, ...workoutExercise} = this.form.value;
+
+    this.workoutExerciseService.updateWorkoutExercise({
+      ...workoutExercise,
+      workoutSets: workoutSets.map(({weight, reps, distance, duration}) => ({weight, reps, distance, duration})),
+    })
       .pipe(
         finalize(() => this.spinner.hide()),
         take(1),

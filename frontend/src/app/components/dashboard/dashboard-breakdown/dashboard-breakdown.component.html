@@ -12,6 +12,16 @@
               (by Category)
             </span>
           }
+          @if (selectedBreakdownValue.value.group === 'TARGET_MUSCLE') {
+            <span class="additional-selection">
+              (by Target muscle)
+            </span>
+          }
+          @if (selectedBreakdownValue.value.group === 'SECONDARY_MUSCLE') {
+            <span class="additional-selection">
+              (by Secondary muscle)
+            </span>
+          }
           @if (selectedBreakdownValue.value.group === 'EXERCISE_NAME') {
             <span class="additional-selection">
               (by Exercise)
@@ -21,6 +31,20 @@
         <mat-optgroup [label]="'DASHBOARD.BREAKDOWN.EXERCISE_CATEGORY' | translate">
           @for (option of breakdownOptions(); track option) {
             <mat-option [value]="{ option: option, group: 'EXERCISE_CATEGORY' }">
+              {{ 'DASHBOARD.BREAKDOWN.' + option | translate }}
+            </mat-option>
+          }
+        </mat-optgroup>
+        <mat-optgroup [label]="'DASHBOARD.BREAKDOWN.TARGET_MUSCLE' | translate">
+          @for (option of breakdownOptions(); track option) {
+            <mat-option [value]="{ option: option, group: 'TARGET_MUSCLE' }">
+              {{ 'DASHBOARD.BREAKDOWN.' + option | translate }}
+            </mat-option>
+          }
+        </mat-optgroup>
+        <mat-optgroup [label]="'DASHBOARD.BREAKDOWN.SECONDARY_MUSCLE' | translate">
+          @for (option of breakdownOptions(); track option) {
+            <mat-option [value]="{ option: option, group: 'SECONDARY_MUSCLE' }">
               {{ 'DASHBOARD.BREAKDOWN.' + option | translate }}
             </mat-option>
           }

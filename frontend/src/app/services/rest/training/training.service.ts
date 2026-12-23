@@ -1,5 +1,6 @@
 import {Injectable} from '@angular/core';
-import {Observable} from "rxjs";
+import {Observable, tap} from "rxjs";
+import {ExerciseService} from "../exercise/exercise.service";
 import {HttpClient, HttpParams} from "@angular/common/http";
 import {Urls} from "../../../model/urls";
 import {TrainingPlan} from "../../../model/training/trainingPlan";
@@ -11,7 +12,7 @@ import moment from "moment";
 })
 export class TrainingService {
 
-  constructor(private http: HttpClient) { }
+  constructor(private http: HttpClient, private readonly exerciseService: ExerciseService) { }
 
   public createTraining(training: TrainingPlan): Observable<TrainingPlan> {
     return this.http.post<TrainingPlan>(Urls.API_URL + "/trainings", training);
@@ -35,11 +36,12 @@ export class TrainingService {
 
   public applyTraining(trainingId: number, dateTime: Date): Observable<boolean> {
     const localDate = moment(dateTime).format('YYYY-MM-DD') + 'T00:00:00';
-    return this.http.get<boolean>(Urls.API_URL + "/trainings/" + trainingId + "/" + localDate);
+    return this.http.get<boolean>(Urls.API_URL + "/trainings/" + trainingId + "/" + localDate)
+      .pipe(tap(() => this.exerciseService.forgetExercises()));
   }
 
-  public deleteTraining(trainingId: number): Observable<boolean> {
-    return this.http.delete<boolean>(Urls.API_URL + "/trainings/" + trainingId);
+  public deleteTraining(trainingId: number): Observable<void> {
+    return this.http.delete<void>(Urls.API_URL + "/trainings/" + trainingId);
   }
 
   public getTrainingWithWorkouts(trainingId: number): Observable<TrainingPlan> {

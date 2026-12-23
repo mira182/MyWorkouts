@@ -1,4 +1,4 @@
-import {Component, ElementRef, OnInit, signal, ViewChild} from '@angular/core';
+import {Component, computed, OnInit, signal, ViewChild} from '@angular/core';
 import {Exercise} from "../../model/exercise/exercise";
 import {SnackBarService} from "../../services/snack-bar/snack-bar.service";
 import {TranslateModule} from "@ngx-translate/core";
@@ -6,6 +6,7 @@ import {DialogsHandlerService} from "../../services/dialogs-handler/dialogs-hand
 import {combineLatest, filter, finalize, mergeMap, take, takeUntil} from "rxjs";
 import {FormControl, ReactiveFormsModule} from "@angular/forms";
 import {map, startWith} from "rxjs/operators";
+import {searchExercises} from "../../model/exercise/exercise-search";
 import {Urls} from "../../model/urls";
 import {ExerciseHelperService} from "../../services/exercise-helper/exercise-helper.service";
 import {CommonModule} from "@angular/common";
@@ -13,13 +14,16 @@ import {MatFormFieldModule} from "@angular/material/form-field";
 import {MatAutocompleteModule, MatAutocompleteSelectedEvent} from "@angular/material/autocomplete";
 import {MatTabChangeEvent, MatTabGroup, MatTabsModule} from "@angular/material/tabs";
 import {MatExpansionModule} from "@angular/material/expansion";
-import {MatIconButton, MatMiniFabButton} from "@angular/material/button";
+import {MatButton, MatIconButton, MatMiniFabButton} from "@angular/material/button";
 import {MatTooltipModule} from "@angular/material/tooltip";
 import {MatIcon} from "@angular/material/icon";
 import {MatInput} from "@angular/material/input";
 import {PageHeaderLayoutComponent} from "../layouts/page-header-layout/page-header-layout.component";
 import {Unsubscribe} from "../unsubscribe/unsubscribe";
-import {ExerciseItemComponent} from "../exercise-item/exercise-item.component";
+import {CatalogMediaComponent} from '../catalog-media/catalog-media.component';
+import {ExerciseTileComponent} from '../exercise-tile/exercise-tile.component';
+import {MatButtonToggleModule} from '@angular/material/button-toggle';
+import {ExerciseLayoutService} from '../../services/exercise-layout/exercise-layout.service';
 import {isNil} from "lodash";
 import {ExerciseService} from "../../services/rest/exercise/exercise.service";
 import {SkeletonComponent} from "../skeleton/skeleton.component";
@@ -37,18 +41,23 @@ import {EmptyStateComponent} from "../empty-state/empty-state.component";
         MatAutocompleteModule,
         MatTabsModule,
         MatExpansionModule,
+        MatButton,
         MatMiniFabButton,
         MatIconButton,
         MatTooltipModule,
         MatIcon,
         MatInput,
         PageHeaderLayoutComponent,
-        ExerciseItemComponent,
+        CatalogMediaComponent,
+        ExerciseTileComponent,
+        MatButtonToggleModule,
         SkeletonComponent,
         EmptyStateComponent,
     ]
 })
 export class ExercisesComponent extends Unsubscribe implements OnInit {
+
+  private static readonly PAGE_SIZE = 40;
 
   protected exercises: Exercise[] = [];
 
@@ -66,22 +75,22 @@ export class ExercisesComponent extends Unsubscribe implements OnInit {
 
   protected exercisesByCategory = signal<Exercise[]>([]);
 
+  private readonly shownCount = signal(ExercisesComponent.PAGE_SIZE);
+
+  protected readonly visibleExercises = computed(() => this.exercisesByCategory().slice(0, this.shownCount()));
+
   // Set when an exercise is picked from search, so its panel flashes + scrolls into view.
   protected highlightedExerciseId = signal<number | null>(null);
-
-  // Header search collapses to an icon; this drives the inline expand/collapse.
-  protected searchOpen = signal(false);
 
   protected categoryLoading = signal(false);
 
   @ViewChild("exerciseTabs", { static: false }) exerciseTabs: MatTabGroup;
 
-  @ViewChild("searchInput") searchInput: ElementRef<HTMLInputElement>;
-
   constructor(private readonly exerciseService: ExerciseService,
               private readonly snackBarService: SnackBarService,
               protected readonly exerciseHelper: ExerciseHelperService,
-              private readonly dialogsHandler: DialogsHandlerService) {
+              private readonly dialogsHandler: DialogsHandlerService,
+              protected readonly exerciseLayout: ExerciseLayoutService) {
     super();
   }
 
@@ -107,33 +116,20 @@ export class ExercisesComponent extends Unsubscribe implements OnInit {
         error: err => this.snackBarService.showErrorSnackBar(err),
       });
 
-    // load ALL exercises to back the search autocomplete
-    this.exerciseService.getAllExercises()
-      .pipe(take(1))
-      .subscribe({
-        next: exercises => this.exercises = exercises,
-        error: err => this.snackBarService.showErrorSnackBar(err),
-      });
+    this.loadAllExercises();
 
     // keep the search suggestions in sync with what's typed
     this.searchExerciseFormControl.valueChanges
       .pipe(
         startWith(''),
-        map(state => state ? this.searchExercises(state) : this.exercises.slice()),
+        map(state => state ? this.searchExercises(state) : []),
         takeUntil(this.unSubscribe),
       )
-      .subscribe(exercises => this.filteredExercises.set(exercises));
+      .subscribe(exercises => this.filteredExercises.set(exercises.slice(0, ExercisesComponent.PAGE_SIZE)));
   }
 
-  protected openSearch(): void {
-    this.searchOpen.set(true);
-    // Focus once the inline field has been revealed.
-    setTimeout(() => this.searchInput?.nativeElement.focus());
-  }
-
-  protected closeSearch(): void {
+  protected clearSearch(): void {
     this.searchExerciseFormControl.setValue('');
-    this.searchOpen.set(false);
   }
 
   // When a search result is picked, jump to that exercise's category tab.
@@ -143,7 +139,7 @@ export class ExercisesComponent extends Unsubscribe implements OnInit {
       this.highlightedExerciseId.set(exercise.id);
       this.loadExercisesByCategory(exercise.category);
     }
-    this.closeSearch();
+    this.clearSearch();
   }
 
   // Scroll to the highlighted exercise within the active tab (the same list is
@@ -166,7 +162,7 @@ export class ExercisesComponent extends Unsubscribe implements OnInit {
   }
 
   private searchExercises(value: string): Exercise[] {
-    return this.exercises.filter((s) => new RegExp(value, 'gi').test(s.name));
+    return searchExercises(this.exercises, value);
   }
 
   protected createExercise() {
@@ -185,12 +181,44 @@ export class ExercisesComponent extends Unsubscribe implements OnInit {
       });
   }
 
+  protected openCatalog(): void {
+    this.dialogsHandler.openExerciseCatalogDialog().afterClosed()
+      .pipe(
+        filter(lastAdded => !isNil(lastAdded)),
+        take(1),
+      )
+      .subscribe(lastAdded => {
+        this.highlightedExerciseId.set(lastAdded.id);
+        this.loadExercisesByCategory(lastAdded.category);
+        this.loadAllExercises();
+      });
+  }
+
   protected tabChange(matTabChangeEvent: MatTabChangeEvent) {
     this.loadExercisesByCategory(matTabChangeEvent.tab.textLabel);
   }
 
+  protected showMore(): void {
+    this.shownCount.update(count => count + ExercisesComponent.PAGE_SIZE);
+  }
+
+  private countUpToHighlighted(exercises: Exercise[]): number {
+    const position = exercises.findIndex(exercise => exercise.id === this.highlightedExerciseId());
+    return Math.max(position + 1, ExercisesComponent.PAGE_SIZE);
+  }
+
   protected exerciseEdited(category: string): void {
+    this.loadAllExercises();
     this.loadExercisesByCategory(category);
+  }
+
+  private loadAllExercises(): void {
+    this.exerciseService.getAllExercises()
+      .pipe(take(1))
+      .subscribe({
+        next: exercises => this.exercises = exercises,
+        error: err => this.snackBarService.showErrorSnackBar(err),
+      });
   }
 
   private loadExercisesByCategory(category: string): void {
@@ -203,6 +231,7 @@ export class ExercisesComponent extends Unsubscribe implements OnInit {
       .subscribe({
         next: exercises => {
           this.exercisesByCategory.set(exercises)
+          this.shownCount.set(this.countUpToHighlighted(exercises))
           this.goToTab(category)
           this.scrollToHighlighted()
         },

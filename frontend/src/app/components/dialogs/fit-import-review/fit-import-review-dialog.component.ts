@@ -1,19 +1,18 @@
 import {Component, Inject, OnInit, signal} from '@angular/core';
 import {FormControl, ReactiveFormsModule} from '@angular/forms';
 import {MAT_DIALOG_DATA, MatDialogModule, MatDialogRef} from '@angular/material/dialog';
-import {MatFormFieldModule} from '@angular/material/form-field';
-import {MatSelectModule} from '@angular/material/select';
 import {MatCheckboxModule} from '@angular/material/checkbox';
 import {MatButton, MatIconButton} from '@angular/material/button';
 import {MatIcon} from '@angular/material/icon';
 import {TranslateModule} from '@ngx-translate/core';
-import {take} from 'rxjs';
+import {filter, take} from 'rxjs';
 import {FitExercise, FitSet, FitWorkout} from '../../../model/workout/fit-workout';
 import {Exercise} from '../../../model/exercise/exercise';
 import {WorkoutExercise} from '../../../model/workout-exercise/workoutExercise';
 import {ExerciseService} from '../../../services/rest/exercise/exercise.service';
 import {WorkoutService} from '../../../services/rest/workout/workout.service';
 import {SnackBarService} from '../../../services/snack-bar/snack-bar.service';
+import {DialogsHandlerService} from '../../../services/dialogs-handler/dialogs-handler.service';
 import {AppDatePipe} from '../../../pipes/app-date.pipe';
 
 interface ReviewBlock {
@@ -27,8 +26,6 @@ interface ReviewBlock {
   selector: 'app-fit-import-review-dialog',
   imports: [
     MatDialogModule,
-    MatFormFieldModule,
-    MatSelectModule,
     MatCheckboxModule,
     MatButton,
     MatIconButton,
@@ -49,6 +46,7 @@ export class FitImportReviewDialogComponent implements OnInit {
               private readonly dialogRef: MatDialogRef<FitImportReviewDialogComponent>,
               private readonly exerciseService: ExerciseService,
               private readonly workoutService: WorkoutService,
+              private readonly dialogsHandler: DialogsHandlerService,
               private readonly snackBarService: SnackBarService) {
     this.blocks = (data.exercises ?? []).map((block: FitExercise) => ({
       garminName: block.garminName,
@@ -65,6 +63,19 @@ export class FitImportReviewDialogComponent implements OnInit {
         next: exercises => this.exercises.set(exercises),
         error: err => this.snackBarService.showErrorSnackBar(err),
       });
+  }
+
+  protected nameOf(exerciseId: number | null): string | undefined {
+    return this.exercises().find(exercise => exercise.id === exerciseId)?.name;
+  }
+
+  protected chooseExercise(block: ReviewBlock): void {
+    this.dialogsHandler.openSelectExerciseDialog().afterClosed()
+      .pipe(
+        take(1),
+        filter(exercise => !!exercise),
+      )
+      .subscribe(exercise => block.exerciseId.setValue(exercise.id));
   }
 
   protected formatSets(sets: FitSet[]): string {

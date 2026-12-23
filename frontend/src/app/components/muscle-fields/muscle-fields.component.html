@@ -1,0 +1,21 @@
+<div [formGroup]="form()" class="flex flex-col">
+  <mat-form-field>
+    <mat-label>{{ 'EXERCISE.target-muscle' | translate }}</mat-label>
+    <mat-select formControlName="targetMuscle" (selectionChange)="targetSelected($event.value)">
+      @for (muscle of muscles; track muscle) {
+        <mat-option [value]="muscle">{{ 'MUSCLE.' + muscle | translate }}</mat-option>
+      }
+    </mat-select>
+  </mat-form-field>
+
+  <mat-form-field>
+    <mat-label>{{ 'EXERCISE.secondary-muscles' | translate }}</mat-label>
+    <mat-select formControlName="secondaryMuscles" multiple>
+      @for (muscle of muscles; track muscle) {
+        <mat-option [value]="muscle" [disabled]="muscle === form().value.targetMuscle">
+          {{ 'MUSCLE.' + muscle | translate }}
+        </mat-option>
+      }
+    </mat-select>
+  </mat-form-field>
+</div>

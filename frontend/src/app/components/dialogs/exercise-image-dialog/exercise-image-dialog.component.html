@@ -9,6 +9,9 @@
   @if (exerciseHelper.getExerciseImagePath(exercise); as imagePath) {
     <img [src]="IMAGE_BASE_URL + imagePath" [alt]="exercise.name"
          class="block mx-auto rounded-lg max-w-full object-contain">
+  } @else if (exercise.catalogId; as catalogId) {
+    <app-catalog-media class="w-[180px] mx-auto pt-2" kind="animation"
+                       [catalogId]="catalogId" [alt]="exercise.name"></app-catalog-media>
   } @else {
     <div class="w-full h-52 rounded-lg grid place-items-center bg-[var(--brand-primary-softer)]">
       <mat-icon class="!w-14 !h-14 !text-[56px] text-[var(--brand-primary)] opacity-40">fitness_center</mat-icon>
@@ -20,4 +23,13 @@
     <span>·</span>
     <span>{{ exercise.type }}</span>
   </div>
+
+  <app-exercise-details class="block pt-3" [exercise]="exercise"></app-exercise-details>
 </mat-dialog-content>
+
+@if (data.editable) {
+  <mat-dialog-actions align="end">
+    <button mat-button mat-dialog-close="delete">{{ 'BUTTON.delete-exercise' | translate }}</button>
+    <button mat-button mat-dialog-close="edit">{{ 'BUTTON.edit-exercise' | translate }}</button>
+  </mat-dialog-actions>
+}

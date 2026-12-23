@@ -5,9 +5,12 @@ import com.workouts.myworkouts.model.entity.picture.ExercisePicture;
 import com.workouts.myworkouts.model.entity.workout.WorkoutExercise;
 import com.workouts.myworkouts.model.enums.ExerciseCategory;
 import com.workouts.myworkouts.model.enums.ExerciseType;
+import com.workouts.myworkouts.model.enums.Muscle;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
+import org.hibernate.annotations.JdbcTypeCode;
+import org.hibernate.type.SqlTypes;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -32,6 +35,18 @@ public class Exercise extends AuditableTime {
     @Column(nullable = false)
     @Enumerated(EnumType.STRING)
     private ExerciseCategory category;
+
+    @Column(name = "target_muscle")
+    @Enumerated(EnumType.STRING)
+    private Muscle targetMuscle;
+
+    @Column(name = "secondary_muscles", nullable = false)
+    @Enumerated(EnumType.STRING)
+    @JdbcTypeCode(SqlTypes.ARRAY)
+    private List<Muscle> secondaryMuscles = new ArrayList<>();
+
+    @Column(name = "catalog_id")
+    private String catalogId;
 
     @OneToMany(mappedBy = "exercise")
     private List<WorkoutExercise> workoutExercises;

@@ -49,6 +49,26 @@ public class ChartServiceImpl implements ChartService {
 
     @Override
     @Transactional(readOnly = true)
+    public Map<String, List<WorkoutExerciseDto>> groupWorkoutExercisesByTargetMuscleBetweenDates(@NonNull LocalDate startDate, @NonNull LocalDate endDate) {
+        return workoutService.findBetweenDates(startDate, endDate).stream()
+                .flatMap(workout -> workout.getWorkoutExercises().stream())
+                .filter(workoutExerciseDto -> workoutExerciseDto.getExercise().getTargetMuscle() != null)
+                .collect(groupingBy(workoutExerciseDto -> workoutExerciseDto.getExercise().getTargetMuscle().name(),
+                        mapping(Function.identity(), toList())));
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public Map<String, List<WorkoutExerciseDto>> groupWorkoutExercisesBySecondaryMuscleBetweenDates(@NonNull LocalDate startDate, @NonNull LocalDate endDate) {
+        return workoutService.findBetweenDates(startDate, endDate).stream()
+                .flatMap(workout -> workout.getWorkoutExercises().stream())
+                .flatMap(workoutExerciseDto -> workoutExerciseDto.getExercise().getSecondaryMuscles().stream()
+                        .map(muscle -> Map.entry(muscle.name(), workoutExerciseDto)))
+                .collect(groupingBy(Map.Entry::getKey, mapping(Map.Entry::getValue, toList())));
+    }
+
+    @Override
+    @Transactional(readOnly = true)
     public long countWorkoutsBetweenDates(@NonNull LocalDate startDate, @NonNull LocalDate endDate) {
         return workoutService.countWorkouts(startDate, endDate);
     }

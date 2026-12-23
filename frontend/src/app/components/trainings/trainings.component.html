@@ -91,8 +91,8 @@
               <mat-accordion multi>
                 @for (trainingExercise of trainingExercisesOf(trainingPlan).controls; track trainingExercise; let i = $index) {
                   <mat-expansion-panel>
-                    <mat-expansion-panel-header>
-                      <mat-panel-title>{{ trainingExercise.get('exercise').value?.name }}</mat-panel-title>
+                    <mat-expansion-panel-header class="!h-auto min-h-12 py-2">
+                      <mat-panel-title class="!grow-[3]">{{ trainingExercise.get('exercise').value?.name }}</mat-panel-title>
                       <mat-panel-description>
                         {{ (trainingExercise.get('workoutSets')?.value || trainingExercise.get('trainingSets').value)?.length || 0 }}
                         {{ 'HOME.sets' | translate }}

@@ -1,5 +1,6 @@
 package com.workouts.myworkouts.repository.workout;
 
+import com.workouts.myworkouts.model.dto.workout.projections.ExerciseLastUsedDto;
 import com.workouts.myworkouts.model.dto.workout.projections.ExerciseRecordRowDto;
 import com.workouts.myworkouts.model.dto.workout.projections.WorkoutExerciseDateDto;
 import com.workouts.myworkouts.model.entity.workout.WorkoutExercise;
@@ -36,4 +37,12 @@ public interface WorkoutExerciseRepository extends JpaRepository<WorkoutExercise
             JOIN we.exercise e
             """)
     List<ExerciseRecordRowDto> findAllRecordRows();
+
+    @Query("""
+            SELECT new com.workouts.myworkouts.model.dto.workout.projections.ExerciseLastUsedDto(we.exercise.id, MAX(w.date))
+            FROM WorkoutExercise we
+            JOIN we.workout w
+            GROUP BY we.exercise.id
+            """)
+    List<ExerciseLastUsedDto> findLastUsedDates();
 }
