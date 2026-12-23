@@ -36,6 +36,6 @@ WHERE catalog_id IS NOT NULL
 DROP TABLE exercise_before_catalogue, exercise_picture_before_catalogue, workout_exercise_before_catalogue,
     training_exercise_before_catalogue, garmin_exercise_mapping_before_catalogue;
 
-DELETE FROM flyway_schema_history WHERE version = '20261223090000';
+DELETE FROM flyway_schema_history WHERE version IN ('20261223090000', '20261223100000');
 
 COMMIT;
