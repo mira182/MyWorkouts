@@ -26,3 +26,10 @@
 
   <app-exercise-details class="block pt-3" [exercise]="exercise"></app-exercise-details>
 </mat-dialog-content>
+
+@if (data.editable) {
+  <mat-dialog-actions align="end">
+    <button mat-button mat-dialog-close="delete">{{ 'BUTTON.delete-exercise' | translate }}</button>
+    <button mat-button mat-dialog-close="edit">{{ 'BUTTON.edit-exercise' | translate }}</button>
+  </mat-dialog-actions>
+}

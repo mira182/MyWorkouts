@@ -84,7 +84,7 @@ export class ExerciseListComponent {
       width: '420px',
       maxWidth: '92vw',
       hasBackdrop: true,
-      data: exercise,
+      data: {exercise},
     });
   }
 }

@@ -21,7 +21,9 @@ import {MatInput} from "@angular/material/input";
 import {PageHeaderLayoutComponent} from "../layouts/page-header-layout/page-header-layout.component";
 import {Unsubscribe} from "../unsubscribe/unsubscribe";
 import {CatalogMediaComponent} from '../catalog-media/catalog-media.component';
-import {ExerciseItemComponent} from "../exercise-item/exercise-item.component";
+import {ExerciseTileComponent} from '../exercise-tile/exercise-tile.component';
+import {MatButtonToggleModule} from '@angular/material/button-toggle';
+import {ExerciseLayoutService} from '../../services/exercise-layout/exercise-layout.service';
 import {isNil} from "lodash";
 import {ExerciseService} from "../../services/rest/exercise/exercise.service";
 import {SkeletonComponent} from "../skeleton/skeleton.component";
@@ -47,7 +49,8 @@ import {EmptyStateComponent} from "../empty-state/empty-state.component";
         MatInput,
         PageHeaderLayoutComponent,
         CatalogMediaComponent,
-        ExerciseItemComponent,
+        ExerciseTileComponent,
+        MatButtonToggleModule,
         SkeletonComponent,
         EmptyStateComponent,
     ]
@@ -91,7 +94,8 @@ export class ExercisesComponent extends Unsubscribe implements OnInit {
   constructor(private readonly exerciseService: ExerciseService,
               private readonly snackBarService: SnackBarService,
               protected readonly exerciseHelper: ExerciseHelperService,
-              private readonly dialogsHandler: DialogsHandlerService) {
+              private readonly dialogsHandler: DialogsHandlerService,
+              protected readonly exerciseLayout: ExerciseLayoutService) {
     super();
   }
 
