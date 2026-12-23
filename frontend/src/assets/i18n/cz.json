@@ -176,7 +176,7 @@
   },
   "WEIGHT": {
     "weight": "Moje váha",
-    "update": "Aktualizuj",
+    "sync": "Synchronizovat",
     "loading": "Načítá se...",
     "chart-weight": "Váha",
     "chart-mass": "Tuk a svalová hmota",

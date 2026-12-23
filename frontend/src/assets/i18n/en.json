@@ -176,7 +176,7 @@
   },
   "WEIGHT": {
     "weight": "Weight",
-    "update": "Update",
+    "sync": "Sync",
     "loading": "Loading...",
     "chart-weight": "Weight",
     "chart-mass": "Fat & muscle mass",
