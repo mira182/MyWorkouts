@@ -10,7 +10,6 @@ import com.workouts.myworkouts.model.dto.workout.projections.ExerciseLastUsedDto
 import com.workouts.myworkouts.model.dto.workout.projections.ExerciseRecordRowDto;
 import com.workouts.myworkouts.model.dto.workout.projections.WorkoutExerciseDateDto;
 import com.workouts.myworkouts.model.entity.exercise.Exercise;
-import com.workouts.myworkouts.model.entity.picture.ExercisePicture;
 import com.workouts.myworkouts.model.enums.ExerciseCategory;
 import com.workouts.myworkouts.model.enums.ExerciseType;
 import com.workouts.myworkouts.model.enums.Muscle;
@@ -167,26 +166,19 @@ class ExerciseServiceImplTest {
     }
 
     @Test
-    void updateWithAPictureReplacesTheOldPictureAndIcon() {
+    void anUploadedPictureIsStoredForTheEditedExerciseOnly() {
         final Exercise stored = exercise(1, "Squat");
-        stored.addPicture(picture("old.jpg", PictureType.EXERCISE_IMAGE));
-        stored.addPicture(picture("old_32x32.jpg", PictureType.EXERCISE_ICON));
-        final ExercisePicture image = picture("Squat.jpg", PictureType.EXERCISE_IMAGE);
-        final ExercisePicture icon = picture("Squat_32x32.jpg", PictureType.EXERCISE_ICON);
         final MockMultipartFile file = new MockMultipartFile("file", "photo.jpg", "image/jpeg", new byte[]{1});
-        final PictureDto imageDto = PictureDto.builder().name("Squat.jpg").type(PictureType.EXERCISE_IMAGE).build();
-        final PictureDto iconDto = PictureDto.builder().name("Squat_32x32.jpg").type(PictureType.EXERCISE_ICON).build();
+        final PictureDto imageDto = PictureDto.builder().name("1_Squat.jpg").type(PictureType.EXERCISE_IMAGE).build();
+        final PictureDto iconDto = PictureDto.builder().name("1_Squat_32x32.jpg").type(PictureType.EXERCISE_ICON).build();
         when(exerciseRepository.findById(1L)).thenReturn(Optional.of(stored));
-        when(imageService.storeImage("Squat", file, PictureType.EXERCISE_IMAGE)).thenReturn(imageDto);
-        when(imageService.storeImage("Squat", file, PictureType.EXERCISE_ICON)).thenReturn(iconDto);
-        when(pictureService.createOrUpdatePicture(imageDto)).thenReturn(image);
-        when(pictureService.createOrUpdatePicture(iconDto)).thenReturn(icon);
+        when(imageService.storeImage("1_Squat", file, PictureType.EXERCISE_IMAGE)).thenReturn(imageDto);
+        when(imageService.storeImage("1_Squat", file, PictureType.EXERCISE_ICON)).thenReturn(iconDto);
 
-        exerciseService.updateExercise(exerciseDto(1L, "Squat"), 1, file);
+        exerciseService.updateExercise(new ExerciseDto(), 1, file);
 
-        assertThat(stored.getPictures()).containsExactly(image, icon);
-        assertThat(image.getExercise()).isSameAs(stored);
-        assertThat(icon.getExercise()).isSameAs(stored);
+        verify(pictureService).createOrUpdatePicture(stored, imageDto);
+        verify(pictureService).createOrUpdatePicture(stored, iconDto);
     }
 
     @Test
@@ -286,12 +278,5 @@ class ExerciseServiceImplTest {
 
     private static ExerciseRecordRowDto recordRow(long id, String name, LocalDate date, double weight, int reps) {
         return new ExerciseRecordRowDto(id, name, ExerciseCategory.LEGS, date, weight, reps);
-    }
-
-    private static ExercisePicture picture(String name, PictureType type) {
-        final ExercisePicture picture = new ExercisePicture();
-        picture.setName(name);
-        picture.setType(type);
-        return picture;
     }
 }

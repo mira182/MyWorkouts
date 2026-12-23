@@ -14,6 +14,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.ArgumentCaptor;
+import org.mockito.InOrder;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
@@ -35,6 +36,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.assertj.core.api.Assertions.entry;
 import static org.assertj.core.api.Assertions.tuple;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.inOrder;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
@@ -98,6 +100,7 @@ class WorkoutExerciseServiceImplTest {
         assertThat(stored.getWorkout()).isSameAs(tomorrow);
         assertThat(tomorrow.getWorkoutExercises()).hasSize(2).contains(stored);
         assertThat(stored.getWorkoutSets()).hasSize(3);
+        removesTheOldWorkoutOnlyAfterSaving(stored);
         verifyNoInteractions(workoutService);
     }
 
@@ -116,6 +119,7 @@ class WorkoutExerciseServiceImplTest {
         assertThat(requested.getValue().getDate()).isEqualTo(TOMORROW);
         assertThat(requested.getValue().getWorkoutExercises()).containsExactly(edited);
         assertThat(stored.getWorkoutSets()).hasSize(3);
+        removesTheOldWorkoutOnlyAfterSaving(stored);
     }
 
     @Test
@@ -165,6 +169,12 @@ class WorkoutExerciseServiceImplTest {
         assertThat(weights).containsExactly(
                 entry(TOMORROW, BigDecimal.valueOf(110.0)),
                 entry(TODAY, BigDecimal.valueOf(100.0)));
+    }
+
+    private void removesTheOldWorkoutOnlyAfterSaving(WorkoutExercise moved) {
+        final InOrder order = inOrder(workoutExerciseRepository, workoutRepository);
+        order.verify(workoutExerciseRepository).save(moved);
+        order.verify(workoutRepository).deleteIfEmpty(1);
     }
 
     private static WorkoutExerciseDto edited(LocalDate date) {

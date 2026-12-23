@@ -60,7 +60,10 @@ public class WorkoutExerciseServiceImpl implements WorkoutExerciseService {
 
         final LocalDate workoutExerciseDate = workoutExerciseDto.getDate();
 
-        if (!workoutExercise.getWorkout().getDate().isEqual(workoutExerciseDate)) {
+        final Workout previousWorkout = workoutExercise.getWorkout();
+        final boolean movedToAnotherDay = !previousWorkout.getDate().isEqual(workoutExerciseDate);
+
+        if (movedToAnotherDay) {
             workoutRepository.findByDate(workoutExerciseDate).ifPresentOrElse(workout -> {
                 workout.getWorkoutExercises().add(workoutExercise);
                 workoutExercise.setWorkout(workout);
@@ -76,7 +79,13 @@ public class WorkoutExerciseServiceImpl implements WorkoutExerciseService {
                 .map(workoutSetMapper::dtoToEntity)
                 .forEach(workoutExercise::addWorkoutSet);
 
-        return workoutExerciseMapper.entityToDto(workoutExerciseRepository.save(workoutExercise));
+        final WorkoutExercise savedWorkoutExercise = workoutExerciseRepository.save(workoutExercise);
+
+        if (movedToAnotherDay) {
+            workoutRepository.deleteIfEmpty(previousWorkout.getId());
+        }
+
+        return workoutExerciseMapper.entityToDto(savedWorkoutExercise);
     }
 
     @Override

@@ -13,7 +13,6 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
-import java.time.YearMonth;
 import java.util.*;
 import java.util.function.Function;
 
@@ -148,11 +147,11 @@ public class ChartServiceImpl implements ChartService {
     }
 
     private Map<LocalDate, List<WorkoutDto>> getWorkoutsPerIntervalBetweenDates(@NonNull IntervalType intervalType, @NonNull LocalDate startDate, @NonNull LocalDate endDate) {
-        final Map<LocalDate, List<WorkoutDto>> result = new HashMap<>();
+        final Map<LocalDate, List<WorkoutDto>> result = new LinkedHashMap<>();
 
         // init dates for given date range in result map
         LocalDate temp = LocalDate.from(startDate);
-        while (temp.isBefore(YearMonth.of(endDate.getYear(), endDate.getMonth()).atEndOfMonth())) {
+        while (!temp.isAfter(endDate)) {
             result.put(temp, new ArrayList<>());
             temp = addTimeByRangeType(temp, intervalType);
         }
@@ -175,7 +174,7 @@ public class ChartServiceImpl implements ChartService {
     private LocalDate addTimeByRangeType(LocalDate date, IntervalType intervalType) {
         return switch (intervalType) {
             case DAY -> date.plusDays(1);
-            case WEEK -> date.plusDays(6);
+            case WEEK -> date.plusWeeks(1);
             case MONTH -> date.plusMonths(1);
         };
     }

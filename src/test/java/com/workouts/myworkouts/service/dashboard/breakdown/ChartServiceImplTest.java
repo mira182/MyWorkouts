@@ -7,6 +7,7 @@ import com.workouts.myworkouts.model.enums.IntervalType;
 import com.workouts.myworkouts.model.enums.Muscle;
 import com.workouts.myworkouts.service.workout.WorkoutExerciseService;
 import com.workouts.myworkouts.service.workout.WorkoutService;
+import com.workouts.myworkouts.support.TestData;
 import com.workouts.myworkouts.support.TestMappers;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -56,6 +57,9 @@ class ChartServiceImplTest {
     @BeforeEach
     void setUp() {
         chartService = new ChartServiceImpl(workoutService, workoutExerciseService, TestMappers.workoutMapper());
+    }
+
+    private void givenThreeWorkouts() {
         when(workoutService.findBetweenDates(START, END)).thenReturn(List.of(
                 workoutDto(LocalDate.of(2026, 1, 31), benchPress),
                 workoutDto(LocalDate.of(2026, 3, 1), dips),
@@ -64,6 +68,8 @@ class ChartServiceImplTest {
 
     @Test
     void groupsByCategory() {
+        givenThreeWorkouts();
+
         assertThat(chartService.groupWorkoutExercisesByCategoryBetweenDates(START, END)).containsOnly(
                 entry("CHEST", List.of(benchPress, dips)),
                 entry("BICEPS", List.of(uncategorizedCurl)));
@@ -71,6 +77,8 @@ class ChartServiceImplTest {
 
     @Test
     void groupsByExerciseName() {
+        givenThreeWorkouts();
+
         assertThat(chartService.groupWorkoutExercisesByNameBetweenDates(START, END)).containsOnly(
                 entry("Bench Press", List.of(benchPress)),
                 entry("Dips", List.of(dips)),
@@ -79,6 +87,8 @@ class ChartServiceImplTest {
 
     @Test
     void groupsByTargetMuscleAndSkipsExercisesWithoutOne() {
+        givenThreeWorkouts();
+
         assertThat(chartService.groupWorkoutExercisesByTargetMuscleBetweenDates(START, END)).containsOnly(
                 entry("CHEST", List.of(benchPress)),
                 entry("TRICEPS", List.of(dips)));
@@ -86,6 +96,8 @@ class ChartServiceImplTest {
 
     @Test
     void groupsAnExerciseUnderEachOfItsSecondaryMuscles() {
+        givenThreeWorkouts();
+
         assertThat(chartService.groupWorkoutExercisesBySecondaryMuscleBetweenDates(START, END)).containsOnly(
                 entry("TRICEPS", List.of(benchPress)),
                 entry("SHOULDERS", List.of(benchPress)),
@@ -94,6 +106,8 @@ class ChartServiceImplTest {
 
     @Test
     void volumePerDayAddsUpRepsTimesWeight() {
+        givenThreeWorkouts();
+
         assertThat(chartService.workoutsVolumePerDayBetweenDates(START, END)).containsExactly(
                 entry(LocalDate.of(2026, 1, 31), BigDecimal.valueOf(980.0)),
                 entry(LocalDate.of(2026, 3, 1), BigDecimal.valueOf(120.0)),
@@ -102,7 +116,9 @@ class ChartServiceImplTest {
 
     @Test
     void workoutsPerMonthCountMonthsWithoutAWorkoutAsZero() {
-        assertThat(chartService.workoutsPerIntervalTypeBetweenDates(IntervalType.MONTH, START, END)).containsOnly(
+        givenThreeWorkouts();
+
+        assertThat(chartService.workoutsPerIntervalTypeBetweenDates(IntervalType.MONTH, START, END)).containsExactly(
                 entry(LocalDate.of(2026, 1, 1), BigDecimal.valueOf(1)),
                 entry(LocalDate.of(2026, 2, 1), BigDecimal.valueOf(0)),
                 entry(LocalDate.of(2026, 3, 1), BigDecimal.valueOf(2)));
@@ -110,6 +126,8 @@ class ChartServiceImplTest {
 
     @Test
     void volumeSetsAndRepsPerMonthAreSummed() {
+        givenThreeWorkouts();
+
         final LocalDate january = LocalDate.of(2026, 1, 1);
         final LocalDate march = LocalDate.of(2026, 3, 1);
 
@@ -122,6 +140,32 @@ class ChartServiceImplTest {
         assertThat(chartService.workoutRepsPerIntervalTypeBetweenDates(IntervalType.MONTH, START, END))
                 .containsEntry(january, BigDecimal.valueOf(18))
                 .containsEntry(march, BigDecimal.valueOf(22));
+    }
+
+    @Test
+    void weeksLastSevenDaysStayInOrderAndIncludeTheLastDay() {
+        final LocalDate firstDay = LocalDate.of(2026, 12, 1);
+        final LocalDate lastDay = LocalDate.of(2026, 12, 31);
+        when(workoutService.findBetweenDates(firstDay, lastDay)).thenReturn(
+                firstDay.datesUntil(lastDay.plusDays(1)).map(TestData::workoutDto).toList());
+
+        assertThat(chartService.workoutsPerIntervalTypeBetweenDates(IntervalType.WEEK, firstDay, lastDay)).containsExactly(
+                entry(LocalDate.of(2026, 12, 1), BigDecimal.valueOf(7)),
+                entry(LocalDate.of(2026, 12, 8), BigDecimal.valueOf(7)),
+                entry(LocalDate.of(2026, 12, 15), BigDecimal.valueOf(7)),
+                entry(LocalDate.of(2026, 12, 22), BigDecimal.valueOf(7)),
+                entry(LocalDate.of(2026, 12, 29), BigDecimal.valueOf(3)));
+    }
+
+    @Test
+    void aWeekThatStartsOnTheLastDayIsIncluded() {
+        final LocalDate firstDay = LocalDate.of(2026, 12, 1);
+        final LocalDate lastDay = LocalDate.of(2026, 12, 8);
+        when(workoutService.findBetweenDates(firstDay, lastDay)).thenReturn(List.of(workoutDto(lastDay)));
+
+        assertThat(chartService.workoutsPerIntervalTypeBetweenDates(IntervalType.WEEK, firstDay, lastDay)).containsExactly(
+                entry(firstDay, BigDecimal.valueOf(0)),
+                entry(lastDay, BigDecimal.valueOf(1)));
     }
 
     private static ExerciseDto exercise(String name, ExerciseCategory category, Muscle target, Muscle... secondary) {

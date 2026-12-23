@@ -9,7 +9,6 @@ import com.workouts.myworkouts.model.dto.workout.projections.ExerciseLastUsedDto
 import com.workouts.myworkouts.model.dto.workout.projections.ExerciseRecordRowDto;
 import com.workouts.myworkouts.model.dto.workout.projections.WorkoutExerciseDateDto;
 import com.workouts.myworkouts.model.entity.exercise.Exercise;
-import com.workouts.myworkouts.model.entity.picture.ExercisePicture;
 import com.workouts.myworkouts.model.entity.workout.WorkoutSet;
 import com.workouts.myworkouts.model.enums.ExerciseCategory;
 import com.workouts.myworkouts.model.enums.Muscle;
@@ -34,6 +33,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 @Slf4j
 @Service
@@ -76,7 +76,7 @@ public class ExerciseServiceImpl implements ExerciseService {
         Exercise foundOrCreatedExercise = findOrCreateExercise(exerciseDto);
 
         if (foundOrCreatedExercise != null) {
-            addImagesToExercise(exerciseDto.getName(), foundOrCreatedExercise, file);
+            addImagesToExercise(foundOrCreatedExercise, file);
         }
 
         return exerciseMapper.entityToDto(foundOrCreatedExercise);
@@ -107,7 +107,7 @@ public class ExerciseServiceImpl implements ExerciseService {
         if (exerciseDto.getTargetMuscle() != null) exercise.setTargetMuscle(exerciseDto.getTargetMuscle());
         if (exerciseDto.getSecondaryMuscles() != null) setSecondaryMuscles(exercise, exerciseDto.getSecondaryMuscles());
 
-        addImagesToExercise(exerciseDto.getName(), exercise, file);
+        addImagesToExercise(exercise, file);
 
         return exerciseMapper.entityToDto(exercise);
     }
@@ -200,23 +200,16 @@ public class ExerciseServiceImpl implements ExerciseService {
                 rows.stream().map(ExerciseRecordRowDto::date).max(LocalDate::compareTo).orElse(null));
     }
 
-    private void addImagesToExercise(String exerciseName, Exercise foundOrCreatedExercise, MultipartFile file) {
+    private void addImagesToExercise(Exercise exercise, MultipartFile file) {
         if (file != null) {
-            log.info("Storing image with filename: {} for exercise: {}", file.getOriginalFilename(), exerciseName);
+            log.info("Storing image with filename: {} for exercise: {}", file.getOriginalFilename(), exercise.getName());
 
-            // add exercise picture
-            ExercisePicture exercisePicture = pictureService.createOrUpdatePicture(
-                    imageService.storeImage(exerciseName, file, PictureType.EXERCISE_IMAGE));
-            foundOrCreatedExercise.getPictures().removeIf(picture1 -> picture1.getType() == PictureType.EXERCISE_IMAGE);
-            foundOrCreatedExercise.addPicture(exercisePicture);
-
-            // add exercise icon
-            exercisePicture = pictureService.createOrUpdatePicture(
-                    imageService.storeImage(exerciseName, file, PictureType.EXERCISE_ICON));
-            foundOrCreatedExercise.getPictures().removeIf(picture1 -> picture1.getType() == PictureType.EXERCISE_ICON);
-            foundOrCreatedExercise.addPicture(exercisePicture);
+            final String fileName = exercise.getId() + "_" + exercise.getName();
+            Stream.of(PictureType.EXERCISE_IMAGE, PictureType.EXERCISE_ICON)
+                    .map(type -> imageService.storeImage(fileName, file, type))
+                    .forEach(picture -> pictureService.createOrUpdatePicture(exercise, picture));
         } else {
-            log.info("No image was added for exercise {}", exerciseName);
+            log.info("No image was added for exercise {}", exercise.getName());
         }
     }
 }
