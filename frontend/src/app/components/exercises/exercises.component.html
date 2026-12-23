@@ -75,12 +75,15 @@
           <app-empty-state icon="fitness_center" [message]="'TEXTS.no-exercises-category' | translate"></app-empty-state>
         } @else {
           <div class="flex flex-col items-center py-3">
-            @for (exercise of exercisesByCategory(); track exercise) {
+            @for (exercise of visibleExercises(); track exercise.id) {
               <app-exercise-item class="block w-[340px] max-w-full"
                                [exercise]="exercise"
                                [attr.data-exercise-id]="exercise.id"
                                [class.exercise-highlight]="exercise.id === highlightedExerciseId()"
                                (exerciseEdited)="exerciseEdited(category)"></app-exercise-item>
+            }
+            @if (visibleExercises().length < exercisesByCategory().length) {
+              <button mat-button (click)="showMore()">{{ 'CATALOG.show-more' | translate }}</button>
             }
           </div>
         }

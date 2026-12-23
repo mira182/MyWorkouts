@@ -4,7 +4,8 @@ import {HttpClient} from '@angular/common/http';
 import {Exercise} from '../../../model/exercise/exercise';
 import {ExerciseStats} from '../../../model/exercise/exercise-stats';
 import {ExerciseRecord} from '../../../model/exercise/exercise-record';
-import {Observable, take} from 'rxjs';
+import {map, Observable, shareReplay, take, tap} from 'rxjs';
+import {byLastUsedThenName} from '../../../model/exercise/exercise-search';
 
 @Injectable({
   providedIn: 'root'
@@ -12,8 +13,13 @@ import {Observable, take} from 'rxjs';
 export class ExerciseService {
 
 
+  private exercises$?: Observable<Exercise[]>;
 
   constructor(private http: HttpClient) { }
+
+  public forgetExercises(): void {
+    this.exercises$ = undefined;
+  }
 
   public createExercise(exercise: Exercise, file?: File) {
     const formData: FormData = new FormData();
@@ -25,11 +31,17 @@ export class ExerciseService {
       formData.append('file', file);
     }
 
-    return this.http.post<Exercise>(Urls.API_URL + Urls.EXERCISE_URL, formData);
+    return this.http.post<Exercise>(Urls.API_URL + Urls.EXERCISE_URL, formData)
+      .pipe(tap(() => this.forgetExercises()));
   }
 
   public getAllExercises(): Observable<Exercise[]> {
-    return this.http.get<Exercise[]>(Urls.API_URL + Urls.EXERCISE_URL);
+    this.exercises$ ??= this.http.get<Exercise[]>(Urls.API_URL + Urls.EXERCISE_URL)
+      .pipe(
+        map(exercises => exercises.sort(byLastUsedThenName)),
+        shareReplay(1),
+      );
+    return this.exercises$;
   }
 
   public getExerciseRecords(): Observable<ExerciseRecord[]> {
@@ -42,7 +54,8 @@ export class ExerciseService {
   }
 
   public getAllExercisesByCategory(category: string): Observable<Exercise[]> {
-    return this.http.get<Exercise[]>(Urls.API_URL + Urls.EXERCISE_URL + '/getByCategory', { params: { category }});
+    return this.getAllExercises()
+      .pipe(map(exercises => exercises.filter(exercise => exercise.category === category)));
   }
 
   public getAllCategories(): Observable<string[]> {
@@ -67,10 +80,12 @@ export class ExerciseService {
     }));
     formData.append('file', file);
 
-    return this.http.patch<Exercise>(Urls.API_URL + Urls.EXERCISE_URL + '/' + id, formData);
+    return this.http.patch<Exercise>(Urls.API_URL + Urls.EXERCISE_URL + '/' + id, formData)
+      .pipe(tap(() => this.forgetExercises()));
   }
 
   public deleteExercise(id: number) {
-    return this.http.delete<boolean>(Urls.API_URL + Urls.EXERCISE_URL + "/" + id);
+    return this.http.delete<boolean>(Urls.API_URL + Urls.EXERCISE_URL + "/" + id)
+      .pipe(tap(() => this.forgetExercises()));
   }
 }

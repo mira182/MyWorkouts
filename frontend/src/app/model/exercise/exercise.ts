@@ -10,4 +10,5 @@ export class Exercise {
   secondaryMuscles?: Muscle[];
   catalogId?: string;
   pictures?: Picture[];
+  lastUsed?: string;
 }

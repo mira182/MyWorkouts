@@ -204,6 +204,7 @@
     "type": "Type",
     "category": "Category",
     "search": "Search exercise",
+    "none-found": "No exercise found.",
     "last-time": "Last time",
     "pr-weight-tooltip": "Heaviest set",
     "pr-1rm-tooltip": "Estimated one-rep max (Epley)",

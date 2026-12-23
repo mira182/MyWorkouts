@@ -204,6 +204,7 @@
     "type": "Typ",
     "category": "Kategorie",
     "search": "Hledat cvik",
+    "none-found": "Žádný cvik nenalezen.",
     "last-time": "Naposledy",
     "pr-weight-tooltip": "Nejtěžší série",
     "pr-1rm-tooltip": "Odhadované 1RM (Epley)",

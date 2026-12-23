@@ -1,4 +1,4 @@
-import {Component, ElementRef, OnInit, signal, ViewChild} from '@angular/core';
+import {Component, computed, ElementRef, OnInit, signal, ViewChild} from '@angular/core';
 import {Exercise} from "../../model/exercise/exercise";
 import {SnackBarService} from "../../services/snack-bar/snack-bar.service";
 import {TranslateModule} from "@ngx-translate/core";
@@ -6,6 +6,7 @@ import {DialogsHandlerService} from "../../services/dialogs-handler/dialogs-hand
 import {combineLatest, filter, finalize, mergeMap, take, takeUntil} from "rxjs";
 import {FormControl, ReactiveFormsModule} from "@angular/forms";
 import {map, startWith} from "rxjs/operators";
+import {searchExercises} from "../../model/exercise/exercise-search";
 import {Urls} from "../../model/urls";
 import {ExerciseHelperService} from "../../services/exercise-helper/exercise-helper.service";
 import {CommonModule} from "@angular/common";
@@ -13,7 +14,7 @@ import {MatFormFieldModule} from "@angular/material/form-field";
 import {MatAutocompleteModule, MatAutocompleteSelectedEvent} from "@angular/material/autocomplete";
 import {MatTabChangeEvent, MatTabGroup, MatTabsModule} from "@angular/material/tabs";
 import {MatExpansionModule} from "@angular/material/expansion";
-import {MatIconButton, MatMiniFabButton} from "@angular/material/button";
+import {MatButton, MatIconButton, MatMiniFabButton} from "@angular/material/button";
 import {MatTooltipModule} from "@angular/material/tooltip";
 import {MatIcon} from "@angular/material/icon";
 import {MatInput} from "@angular/material/input";
@@ -38,6 +39,7 @@ import {EmptyStateComponent} from "../empty-state/empty-state.component";
         MatAutocompleteModule,
         MatTabsModule,
         MatExpansionModule,
+        MatButton,
         MatMiniFabButton,
         MatIconButton,
         MatTooltipModule,
@@ -51,6 +53,8 @@ import {EmptyStateComponent} from "../empty-state/empty-state.component";
     ]
 })
 export class ExercisesComponent extends Unsubscribe implements OnInit {
+
+  private static readonly PAGE_SIZE = 40;
 
   protected exercises: Exercise[] = [];
 
@@ -67,6 +71,10 @@ export class ExercisesComponent extends Unsubscribe implements OnInit {
   protected searchExerciseFormControl = new FormControl();
 
   protected exercisesByCategory = signal<Exercise[]>([]);
+
+  private readonly shownCount = signal(ExercisesComponent.PAGE_SIZE);
+
+  protected readonly visibleExercises = computed(() => this.exercisesByCategory().slice(0, this.shownCount()));
 
   // Set when an exercise is picked from search, so its panel flashes + scrolls into view.
   protected highlightedExerciseId = signal<number | null>(null);
@@ -118,7 +126,7 @@ export class ExercisesComponent extends Unsubscribe implements OnInit {
         map(state => state ? this.searchExercises(state) : this.exercises.slice()),
         takeUntil(this.unSubscribe),
       )
-      .subscribe(exercises => this.filteredExercises.set(exercises));
+      .subscribe(exercises => this.filteredExercises.set(exercises.slice(0, ExercisesComponent.PAGE_SIZE)));
   }
 
   protected openSearch(): void {
@@ -162,7 +170,7 @@ export class ExercisesComponent extends Unsubscribe implements OnInit {
   }
 
   private searchExercises(value: string): Exercise[] {
-    return this.exercises.filter((s) => new RegExp(value, 'gi').test(s.name));
+    return searchExercises(this.exercises, value);
   }
 
   protected createExercise() {
@@ -198,7 +206,17 @@ export class ExercisesComponent extends Unsubscribe implements OnInit {
     this.loadExercisesByCategory(matTabChangeEvent.tab.textLabel);
   }
 
+  protected showMore(): void {
+    this.shownCount.update(count => count + ExercisesComponent.PAGE_SIZE);
+  }
+
+  private countUpToHighlighted(exercises: Exercise[]): number {
+    const position = exercises.findIndex(exercise => exercise.id === this.highlightedExerciseId());
+    return Math.max(position + 1, ExercisesComponent.PAGE_SIZE);
+  }
+
   protected exerciseEdited(category: string): void {
+    this.loadAllExercises();
     this.loadExercisesByCategory(category);
   }
 
@@ -221,6 +239,7 @@ export class ExercisesComponent extends Unsubscribe implements OnInit {
       .subscribe({
         next: exercises => {
           this.exercisesByCategory.set(exercises)
+          this.shownCount.set(this.countUpToHighlighted(exercises))
           this.goToTab(category)
           this.scrollToHighlighted()
         },

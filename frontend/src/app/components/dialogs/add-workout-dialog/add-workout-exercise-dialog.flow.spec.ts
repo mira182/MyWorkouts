@@ -32,7 +32,7 @@ describe('AddWorkoutExerciseDialogComponent save and add another', () => {
         provideNoopAnimations(),
         {
           provide: ExerciseService,
-          useValue: {getAllCategories: () => of(CATEGORIES), getAllExercisesByCategory: () => of(EXERCISES)},
+          useValue: {getAllCategories: () => of(CATEGORIES), getAllExercises: () => of(EXERCISES), getAllExercisesByCategory: () => of(EXERCISES)},
         },
         {provide: SnackBarService, useValue: {showSuccessSnackBar: () => {}, showErrorSnackBar: () => {}}},
       ],
@@ -176,5 +176,21 @@ describe('AddWorkoutExerciseDialogComponent save and add another', () => {
     fixture.detectChanges();
 
     expect((await closed)?.length).toBe(2);
+  });
+
+  it('goes straight to the sets when an exercise is picked from the search', () => {
+    document.querySelector<HTMLButtonElement>('[aria-label="EXERCISE.search"]')!.click();
+    fixture.detectChanges();
+
+    const search = document.querySelector<HTMLInputElement>('app-exercise-list input')!;
+    search.value = 'up pull';
+    search.dispatchEvent(new Event('input'));
+    fixture.detectChanges();
+    expect(currentStepButtons().map(button => button.textContent?.trim())).toEqual([jasmine.stringContaining('Pull up')]);
+
+    currentStepButtons()[0].click();
+    fixture.detectChanges();
+    expect(footerButton('Save & add another')).toBeDefined();
+    expect(footerButton('Save')!.disabled).toBe(false);
   });
 });

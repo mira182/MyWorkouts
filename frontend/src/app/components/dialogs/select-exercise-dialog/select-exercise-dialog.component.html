@@ -3,6 +3,10 @@
   <mat-step> <!-- STEP 1 -->
     <ng-template matStepLabel>{{'WORKOUTS.select-category' | translate}}</ng-template>
     <mat-action-list>
+      <button mat-list-item matStepperNext (click)="selectAll()">
+        <mat-icon matListItemIcon>search</mat-icon>
+        {{ 'EXERCISE.search' | translate }}
+      </button>
       @for (exerciseCategory of exerciseCategories(); track exerciseCategory) {
         <button mat-list-item matStepperNext
           (click)="selectCategory(exerciseCategory)">
@@ -13,26 +17,7 @@
   </mat-step>
   <mat-step> <!-- STEP 2 -->
     <ng-template matStepLabel>{{"WORKOUTS.select-exercise" | translate}}</ng-template>
-    <mat-action-list>
-      @for (exercise of exercisesBySelectedCategory(); track exercise) {
-        <button mat-list-item (click)="setSelectedExercise(exercise)"
-                appLongPress (longPress)="showExerciseImage(exercise)">
-          <div class="flex flex-row items-center gap-2">
-            @if (exercise.catalogId && !exerciseHelper.getExerciseIconPath(exercise)) {
-              @defer (on viewport) {
-                <app-catalog-media class="w-8 shrink-0" [catalogId]="exercise.catalogId"></app-catalog-media>
-              } @placeholder {
-                <div class="w-8 h-8 shrink-0"></div>
-              }
-            } @else {
-              <img [src]="IMAGE_BASE_URL + exerciseHelper.getExerciseIconPath(exercise)"
-                   width="32" height="32" class="rounded" alt="">
-            }
-            <span class="text-wrap">{{ exercise.name }}</span>
-          </div>
-        </button>
-      }
-    </mat-action-list>
+    <app-exercise-list [exercises]="exercisesBySelectedCategory()" (picked)="setSelectedExercise($event)"></app-exercise-list>
     <div class="flex flex-row justify-end items-center">
       <button mat-button matStepperPrevious>{{'BUTTON.back' | translate}}</button>
     </div>

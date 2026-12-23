@@ -10,6 +10,7 @@ import org.mapstruct.Mapping;
 public interface ExerciseMapper {
 
     @Mapping(source = "pictures", target = "pictures")
+    @Mapping(target = "lastUsed", ignore = true)
     ExerciseDto entityToDto(Exercise exercise);
 
     Exercise dtoToEntity(ExerciseDto exerciseDto);

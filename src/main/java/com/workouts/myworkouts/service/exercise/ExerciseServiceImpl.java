@@ -5,6 +5,7 @@ import com.workouts.myworkouts.model.dto.exercise.ExerciseDto;
 import com.workouts.myworkouts.model.dto.exercise.ExerciseRecordDto;
 import com.workouts.myworkouts.model.dto.exercise.ExerciseStatsDto;
 import com.workouts.myworkouts.model.dto.exercise.PersonalRecordsDto;
+import com.workouts.myworkouts.model.dto.workout.projections.ExerciseLastUsedDto;
 import com.workouts.myworkouts.model.dto.workout.projections.ExerciseRecordRowDto;
 import com.workouts.myworkouts.model.dto.workout.projections.WorkoutExerciseDateDto;
 import com.workouts.myworkouts.model.entity.exercise.Exercise;
@@ -31,6 +32,7 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.stream.Collectors;
 
 @Slf4j
@@ -51,11 +53,15 @@ public class ExerciseServiceImpl implements ExerciseService {
     private final WorkoutSetMapper workoutSetMapper;
 
     @Override
-    @Transactional
+    @Transactional(readOnly = true)
     public List<ExerciseDto> getAllExercises() {
+        final Map<Long, LocalDate> lastUsedDates = workoutExerciseRepository.findLastUsedDates().stream()
+                .collect(Collectors.toMap(ExerciseLastUsedDto::exerciseId, ExerciseLastUsedDto::lastUsed));
+
         return exerciseRepository.findAll().stream()
                 .map(exerciseMapper::entityToDto)
-                .collect(Collectors.toList());
+                .peek(exercise -> exercise.setLastUsed(lastUsedDates.get(exercise.getId())))
+                .toList();
     }
 
     @Override
