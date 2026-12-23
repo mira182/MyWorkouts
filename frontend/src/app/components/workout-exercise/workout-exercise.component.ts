@@ -124,7 +124,12 @@ export class WorkoutExerciseComponent implements OnInit {
   protected updateWorkoutExercise() {
     this.spinner.show();
 
-    this.workoutExerciseService.updateWorkoutExercise(this.form.value)
+    const {workoutSets, ...workoutExercise} = this.form.value;
+
+    this.workoutExerciseService.updateWorkoutExercise({
+      ...workoutExercise,
+      workoutSets: workoutSets.map(({weight, reps, distance, duration}) => ({weight, reps, distance, duration})),
+    })
       .pipe(
         finalize(() => this.spinner.hide()),
         take(1),

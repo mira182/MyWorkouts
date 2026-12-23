@@ -107,6 +107,9 @@
               "src/app/components/dialogs/add-workout-dialog/add-workout-exercise-dialog.height.spec.ts",
               "src/app/components/dialogs/add-workout-dialog/add-workout-exercise-dialog.flow.spec.ts",
               "src/app/components/dialogs/exercise-catalog-dialog/exercise-catalog-dialog.component.spec.ts",
+              "src/app/components/exercise-tile/exercise-tile.component.spec.ts",
+              "src/app/components/exercise-types/time-exercise/time-exercise.duration.spec.ts",
+              "src/app/components/trainings/trainings.add-exercise.spec.ts",
               "src/app/components/weight/withings-weight/withings-weight.range.spec.ts"
             ]
           }

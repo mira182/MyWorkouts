@@ -1,4 +1,6 @@
-import {Component, Input, OnInit} from '@angular/core';
+import {Component, DestroyRef, inject, Input, OnInit} from '@angular/core';
+import {takeUntilDestroyed} from '@angular/core/rxjs-interop';
+import {merge} from 'rxjs';
 import {NgClass} from '@angular/common';
 import {WorkoutSet} from "../../model/exercise/workoutSet";
 import {MatFormField, MatSuffix} from "@angular/material/form-field";
@@ -36,6 +38,8 @@ export class WorkoutSetsComponent implements OnInit {
   @Input()
   public form: FormGroup;
 
+  private readonly destroyRef = inject(DestroyRef);
+
   protected config: WorkoutSetComponentConfigurationModel;
 
   constructor(private readonly formBuilder: FormBuilder) {
@@ -62,22 +66,31 @@ export class WorkoutSetsComponent implements OnInit {
 
   private initWorkoutSets(workoutSets: WorkoutSet[]) {
     workoutSets.forEach(set => {
-      this.workoutSetsFormArray.push(this.formBuilder.group({
-        weight: new FormControl(set.weight, Validators.required),
-        reps: new FormControl(set.reps, Validators.required),
-        distance: new FormControl(set.distance, Validators.required),
-        duration: new FormControl(set.duration, Validators.required),
-      }));
+      this.workoutSetsFormArray.push(this.createSetGroup(set));
+    });
+  }
+
+  private createSetGroup(set: WorkoutSet): FormGroup {
+    const duration = new FormControl(set.duration, Validators.required);
+    const minutes = new FormControl(Math.floor((set.duration || 0) / 60), Validators.required);
+    const seconds = new FormControl((set.duration || 0) % 60, Validators.required);
+
+    merge(minutes.valueChanges, seconds.valueChanges)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe(() => duration.setValue((minutes.value || 0) * 60 + (seconds.value || 0)));
+
+    return this.formBuilder.group({
+      weight: new FormControl(set.weight, Validators.required),
+      reps: new FormControl(set.reps, Validators.required),
+      distance: new FormControl(set.distance, Validators.required),
+      duration,
+      durationMin: minutes,
+      durationSec: seconds,
     });
   }
 
   protected addNewWorkoutSet(): void {
-    this.workoutSetsFormArray.push(this.formBuilder.group({
-      weight: new FormControl(0, Validators.required),
-      reps: new FormControl(0, Validators.required),
-      distance: new FormControl(0, Validators.required),
-      duration: new FormControl(0, Validators.required),
-    }));
+    this.workoutSetsFormArray.push(this.createSetGroup({weight: 0, reps: 0, distance: 0, duration: 0}));
   }
 
   protected step(controlName: string, index: number, direction: number, stepSize: number): void {
@@ -95,13 +108,7 @@ export class WorkoutSetsComponent implements OnInit {
       this.addNewWorkoutSet();
       return;
     }
-    const values = last.getRawValue();
-    this.workoutSetsFormArray.push(this.formBuilder.group({
-      weight: new FormControl(values.weight, Validators.required),
-      reps: new FormControl(values.reps, Validators.required),
-      distance: new FormControl(values.distance, Validators.required),
-      duration: new FormControl(values.duration, Validators.required),
-    }));
+    this.workoutSetsFormArray.push(this.createSetGroup(last.getRawValue()));
   }
 
   private createConfiguration(): WorkoutSetComponentConfigurationModel {

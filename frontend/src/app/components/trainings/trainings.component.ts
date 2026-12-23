@@ -169,12 +169,10 @@ export class TrainingsComponent implements OnInit {
       .afterClosed().subscribe(yes => {
       if (yes) {
         this.spinner.show();
-        this.trainingService.deleteTraining(training.value.id).subscribe(trainingDeleted => {
-          if (trainingDeleted) {
-            this.spinner.hide();
-            this.initForm();
-            this.snackBar.showSuccessSnackBar('ALERT.deleted-successfully');
-          }
+        this.trainingService.deleteTraining(training.value.id).subscribe(() => {
+          this.spinner.hide();
+          this.initForm();
+          this.snackBar.showSuccessSnackBar('ALERT.deleted-successfully');
         }, error => {
           this.spinner.hide();
           this.snackBar.showErrorSnackBar(error);

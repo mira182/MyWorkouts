@@ -1,5 +1,5 @@
 import {Component, EventEmitter, OnInit, Output} from '@angular/core';
-import {FormArray, FormBuilder, FormGroup, ReactiveFormsModule, Validators} from "@angular/forms";
+import {FormArray, FormBuilder, FormGroup, ReactiveFormsModule} from "@angular/forms";
 import {MatCard, MatCardContent} from "@angular/material/card";
 
 import {TranslateModule} from "@ngx-translate/core";
@@ -41,11 +41,20 @@ export class TimeExerciseComponent implements OnInit {
       sets: this.formBuilder.array([]),
     });
     this.addSet();
-    this.workoutSetUpdated.emit(this.sets.value.sets);
+    this.emitSets();
   }
 
   protected get sets(): FormArray {
     return this.timeForm.get('sets') as FormArray;
+  }
+
+  private emitSets(): void {
+    this.workoutSetUpdated.emit(this.sets.value.map(({minutes, seconds}) => ({
+      duration: (minutes || 0) * 60 + (seconds || 0),
+      weight: 0,
+      reps: 0,
+      distance: 0,
+    })));
   }
 
   protected addSet() {
@@ -53,32 +62,28 @@ export class TimeExerciseComponent implements OnInit {
     const seconds = this.currentSeconds ? this.currentSeconds : 0;
 
     this.sets.push(this.formBuilder.group({
-      duration: [(minutes * 60) + seconds, Validators.required],
-      weight: [0],
-      reps: [0],
-      distance: [0],
+      minutes: [minutes],
+      seconds: [seconds],
     }));
 
-    this.workoutSetUpdated.emit(this.sets.value.sets);
+    this.emitSets();
   }
 
   protected removeSet(i : number) {
     this.sets.removeAt(i);
-    this.workoutSetUpdated.emit(this.sets.value.sets);
+    this.emitSets();
   }
 
   protected minutesUpdated(minutesValue: number, index: number) {
-    const newDuration: number = this.sets.at(index).get('duration').value + (minutesValue * 60);
-    this.sets.at(index).patchValue({ duration: newDuration });
+    this.sets.at(index).patchValue({ minutes: minutesValue });
     this.currentMinutes = minutesValue;
-    this.workoutSetUpdated.emit(this.sets.value.sets);
+    this.emitSets();
   }
 
   protected secondsUpdated(secondsValue: number, index: number) {
-    const newDuration: number = this.sets.at(index).get('duration').value + secondsValue;
-    this.sets.at(index).patchValue({ seconds: newDuration });
+    this.sets.at(index).patchValue({ seconds: secondsValue });
     this.currentSeconds = secondsValue;
-    this.workoutSetUpdated.emit(this.sets.value.sets);
+    this.emitSets();
   }
 
 }

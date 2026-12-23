@@ -40,8 +40,8 @@ export class TrainingService {
       .pipe(tap(() => this.exerciseService.forgetExercises()));
   }
 
-  public deleteTraining(trainingId: number): Observable<boolean> {
-    return this.http.delete<boolean>(Urls.API_URL + "/trainings/" + trainingId);
+  public deleteTraining(trainingId: number): Observable<void> {
+    return this.http.delete<void>(Urls.API_URL + "/trainings/" + trainingId);
   }
 
   public getTrainingWithWorkouts(trainingId: number): Observable<TrainingPlan> {
