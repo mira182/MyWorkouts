@@ -2,7 +2,7 @@ import {ComponentFixture, TestBed} from '@angular/core/testing';
 import {MatDialogRef} from '@angular/material/dialog';
 import {provideNoopAnimations} from '@angular/platform-browser/animations';
 import {TranslateModule} from '@ngx-translate/core';
-import {of} from 'rxjs';
+import {EMPTY, of} from 'rxjs';
 
 import {ExerciseCatalogDialogComponent} from './exercise-catalog-dialog.component';
 import {CatalogExercise} from '../../../model/exercise/catalog-exercise';
@@ -13,7 +13,7 @@ import {ExerciseService} from '../../../services/rest/exercise/exercise.service'
 import {SnackBarService} from '../../../services/snack-bar/snack-bar.service';
 
 const entry = (id: string, name: string, equipment: string, targetMuscle: Muscle, secondaryMuscles: Muscle[]): CatalogExercise =>
-  ({id, name, equipment, targetMuscle, secondaryMuscles, category: 'CHEST', type: 'WEIGHTED_REPS', steps: ['Lift.']});
+  ({id, mediaId: 'media', name, equipment, targetMuscle, secondaryMuscles, category: 'CHEST', type: 'WEIGHTED_REPS', steps: ['Lift.']});
 
 const CATALOG = [
   entry('1', 'Barbell Bench Press', 'barbell', Muscle.CHEST, [Muscle.TRICEPS]),
@@ -38,7 +38,7 @@ describe('ExerciseCatalogDialogComponent', () => {
       providers: [
         provideNoopAnimations(),
         {provide: MatDialogRef, useValue: {close: (result?: Exercise) => closedWith = result}},
-        {provide: ExerciseCatalogService, useValue: {getAll: () => of(CATALOG), getById: () => of(undefined)}},
+        {provide: ExerciseCatalogService, useValue: {getAll: () => of(CATALOG), getById: () => of(undefined), getMedia: () => EMPTY}},
         {
           provide: ExerciseService,
           useValue: {

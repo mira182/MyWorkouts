@@ -18,8 +18,16 @@
         <button mat-list-item (click)="setSelectedExercise(exercise)"
                 appLongPress (longPress)="showExerciseImage(exercise)">
           <div class="flex flex-row items-center gap-2">
-            <img [src]="IMAGE_BASE_URL + exerciseHelper.getExerciseIconPath(exercise)"
-                 width="32" height="32" class="rounded" alt="">
+            @if (exercise.catalogId && !exerciseHelper.getExerciseIconPath(exercise)) {
+              @defer (on viewport) {
+                <app-catalog-media class="w-8 shrink-0" [catalogId]="exercise.catalogId"></app-catalog-media>
+              } @placeholder {
+                <div class="w-8 h-8 shrink-0"></div>
+              }
+            } @else {
+              <img [src]="IMAGE_BASE_URL + exerciseHelper.getExerciseIconPath(exercise)"
+                   width="32" height="32" class="rounded" alt="">
+            }
             <span class="text-wrap">{{ exercise.name }}</span>
           </div>
         </button>

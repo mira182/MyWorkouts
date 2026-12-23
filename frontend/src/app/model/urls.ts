@@ -8,6 +8,7 @@ export class Urls {
 
   // EXERCISE URL
   public static readonly EXERCISE_URL = '/exercise';
+  public static readonly EXERCISE_CATALOG_URL = '/exercise-catalog';
   public static readonly WORKOUT_URL = '/workout';
   public static readonly WORKOUT_EXERCISE_URL = '/workoutExercise';
   public static readonly CHARTS_URL = '/charts';

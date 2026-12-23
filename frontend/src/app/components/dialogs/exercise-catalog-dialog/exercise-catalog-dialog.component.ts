@@ -18,6 +18,7 @@ import {Muscle} from '../../../model/exercise/muscle';
 import {ExerciseCatalogService} from '../../../services/exercise-catalog/exercise-catalog.service';
 import {ExerciseService} from '../../../services/rest/exercise/exercise.service';
 import {SnackBarService} from '../../../services/snack-bar/snack-bar.service';
+import {CatalogMediaComponent} from '../../catalog-media/catalog-media.component';
 import {ExerciseDetailsComponent} from '../../exercise-details/exercise-details.component';
 
 @Component({
@@ -35,6 +36,7 @@ import {ExerciseDetailsComponent} from '../../exercise-details/exercise-details.
     MatInput,
     MatProgressSpinner,
     MatSelectModule,
+    CatalogMediaComponent,
     ExerciseDetailsComponent,
   ],
   templateUrl: './exercise-catalog-dialog.component.html',

@@ -44,8 +44,16 @@
                 appLongPress (longPress)="showExerciseImage(exercise)"
                 >
                 <div class="flex flex-row items-center gap-x-2">
-                  <img ngSrc="{{ IMAGE_BASE_URL + imageUtilsService.getExerciseIconPath(exercise) }}"
-                       width="32" height="32" class="rounded" alt="">
+                  @if (exercise.catalogId && !imageUtilsService.getExerciseIconPath(exercise)) {
+                    @defer (on viewport) {
+                      <app-catalog-media class="w-8 shrink-0" [catalogId]="exercise.catalogId"></app-catalog-media>
+                    } @placeholder {
+                      <div class="w-8 h-8 shrink-0"></div>
+                    }
+                  } @else {
+                    <img ngSrc="{{ IMAGE_BASE_URL + imageUtilsService.getExerciseIconPath(exercise) }}"
+                         width="32" height="32" class="rounded" alt="">
+                  }
                   <span class="text-wrap">{{ exercise.name }}</span>
                 </div>
               </button>

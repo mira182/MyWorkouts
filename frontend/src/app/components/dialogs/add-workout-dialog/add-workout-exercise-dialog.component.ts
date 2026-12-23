@@ -5,6 +5,7 @@ import {MatDialog, MatDialogModule, MatDialogRef} from '@angular/material/dialog
 import {
   ExerciseImageDialogComponent
 } from "../exercise-image-dialog/exercise-image-dialog.component";
+import {CatalogMediaComponent} from '../../catalog-media/catalog-media.component';
 import {LongPressDirective} from "../../../directives/long-press.directive";
 import {WorkoutExercise} from "../../../model/workout-exercise/workoutExercise";
 import {SnackBarService} from "../../../services/snack-bar/snack-bar.service";
@@ -45,7 +46,8 @@ import {WorkoutSet} from "../../../model/exercise/workoutSet";
     PageHeaderLayoutComponent,
     NgOptimizedImage,
     MatProgressSpinner,
-    LongPressDirective
+    LongPressDirective,
+    CatalogMediaComponent
 ]
 })
 export class AddWorkoutExerciseDialogComponent implements OnInit {

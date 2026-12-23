@@ -95,6 +95,7 @@ const catalog = JSON.parse(readFileSync(source, 'utf8'))
 
     return {
       id: exercise.id,
+      mediaId: exercise.media_id,
       name: count > 1 ? `${title} (${count})` : title,
       category: toCategory(exercise),
       type: toType(exercise),

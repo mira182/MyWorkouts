@@ -1,6 +1,7 @@
 exercises.json is derived from https://github.com/hasaneyldrm/exercises-dataset
 (commit 7455efae41b330c265e7cd4b78dfa848e7ce5ebd, text data only) by scripts/build-exercise-catalog.mjs.
 The dataset's images and GIFs are (c) Gym visual, are not covered by this licence, and are not included.
+The backend downloads them from that repository into its own storage when they are first viewed.
 
 MIT License
 

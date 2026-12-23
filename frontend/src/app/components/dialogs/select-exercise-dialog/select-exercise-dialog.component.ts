@@ -4,6 +4,7 @@ import {ExerciseService} from "../../../services/rest/exercise/exercise.service"
 import {MatDialog, MatDialogModule, MatDialogRef} from "@angular/material/dialog";
 import {ExerciseHelperService} from "../../../services/exercise-helper/exercise-helper.service";
 import {ExerciseImageDialogComponent} from "../exercise-image-dialog/exercise-image-dialog.component";
+import {CatalogMediaComponent} from '../../catalog-media/catalog-media.component';
 import {LongPressDirective} from "../../../directives/long-press.directive";
 import {Urls} from "../../../model/urls";
 import {MatStepperModule} from "@angular/material/stepper";
@@ -26,7 +27,8 @@ import {MatButton} from "@angular/material/button";
     MatActionList,
     MatListItem,
     MatButton,
-    LongPressDirective
+    LongPressDirective,
+    CatalogMediaComponent
 ]
 })
 export class SelectExerciseDialogComponent implements OnInit {

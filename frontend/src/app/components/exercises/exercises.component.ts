@@ -19,6 +19,7 @@ import {MatIcon} from "@angular/material/icon";
 import {MatInput} from "@angular/material/input";
 import {PageHeaderLayoutComponent} from "../layouts/page-header-layout/page-header-layout.component";
 import {Unsubscribe} from "../unsubscribe/unsubscribe";
+import {CatalogMediaComponent} from '../catalog-media/catalog-media.component';
 import {ExerciseItemComponent} from "../exercise-item/exercise-item.component";
 import {isNil} from "lodash";
 import {ExerciseService} from "../../services/rest/exercise/exercise.service";
@@ -43,6 +44,7 @@ import {EmptyStateComponent} from "../empty-state/empty-state.component";
         MatIcon,
         MatInput,
         PageHeaderLayoutComponent,
+        CatalogMediaComponent,
         ExerciseItemComponent,
         SkeletonComponent,
         EmptyStateComponent,

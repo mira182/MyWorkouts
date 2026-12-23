@@ -13,6 +13,7 @@ import {MatIcon} from "@angular/material/icon";
 import {ExpansionPanelComponent} from "../expansion-panel/expansion-panel.component";
 import {ExerciseService} from "../../services/rest/exercise/exercise.service";
 import {NgOptimizedImage} from "@angular/common";
+import {CatalogMediaComponent} from '../catalog-media/catalog-media.component';
 import {ExerciseDetailsComponent} from "../exercise-details/exercise-details.component";
 
 @Component({
@@ -24,6 +25,7 @@ import {ExerciseDetailsComponent} from "../exercise-details/exercise-details.com
     MatIcon,
     ExpansionPanelComponent,
     NgOptimizedImage,
+    CatalogMediaComponent,
     ExerciseDetailsComponent
   ],
     templateUrl: './exercise-item.component.html'

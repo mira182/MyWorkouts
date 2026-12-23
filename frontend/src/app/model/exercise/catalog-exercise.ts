@@ -2,6 +2,7 @@ import {Muscle} from "./muscle";
 
 export interface CatalogExercise {
   id: string;
+  mediaId: string;
   name: string;
   category: string;
   type: string;

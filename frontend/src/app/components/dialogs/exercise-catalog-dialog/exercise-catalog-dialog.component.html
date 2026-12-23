@@ -49,6 +49,11 @@
       @for (entry of visible(); track entry.id) {
         <mat-expansion-panel>
           <mat-expansion-panel-header class="!h-auto !py-3">
+            @defer (on viewport) {
+              <app-catalog-media class="w-14 shrink-0 mr-3" [catalogId]="entry.id"></app-catalog-media>
+            } @placeholder {
+              <div class="w-14 h-14 shrink-0 mr-3"></div>
+            }
             <div class="flex flex-col min-w-0 grow pr-3">
               <span class="break-words">{{ entry.name }}</span>
               <small class="opacity-60">
@@ -62,6 +67,8 @@
           </mat-expansion-panel-header>
 
           <ng-template matExpansionPanelContent>
+            <app-catalog-media class="w-[180px] mx-auto pb-3" kind="animation"
+                               [catalogId]="entry.id" [alt]="entry.name"></app-catalog-media>
             <app-exercise-details [exercise]="toExercise(entry)"></app-exercise-details>
             <div class="flex justify-end pt-3">
               @if (isOwned(entry)) {
