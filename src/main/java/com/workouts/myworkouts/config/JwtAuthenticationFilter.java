@@ -20,6 +20,8 @@ import org.springframework.stereotype.Component;
 import org.springframework.web.filter.OncePerRequestFilter;
 
 import java.io.IOException;
+import java.security.SecureRandom;
+import java.util.Base64;
 import java.util.Collections;
 
 @Slf4j
@@ -34,7 +36,14 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
 
     private static String resolveSigningKey() {
         final String key = System.getenv("JWT_SECRET");
-        return (key != null && !key.isBlank()) ? key : "wSbo0MvuLt6QDwSDvGupowEYFnqrbIG7BTM5GzgSZmVIGnzHH8mYhnpnFueyJZ92";
+        if (key != null && !key.isBlank()) {
+            return key;
+        }
+        org.slf4j.LoggerFactory.getLogger(JwtAuthenticationFilter.class).warn(
+                "JWT_SECRET is not set. Generating a random signing key for this run; every login will end when the app restarts. Set JWT_SECRET to keep sessions across restarts.");
+        final byte[] randomKey = new byte[48];
+        new SecureRandom().nextBytes(randomKey);
+        return Base64.getEncoder().encodeToString(randomKey);
     }
 
     private final UserDetailsService userDetailsService;
